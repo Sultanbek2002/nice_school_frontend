@@ -488,15 +488,7 @@ export default function OlympiadDetailPage({ params }: { params: Promise<{ id: s
                         phone: d.phone || "",
                         certificate_url: d.certificate_url || "",
                     });
-                    // Face re-capture shortcut only makes sense when this olympiad actually
-                    // requires face verification — otherwise fall through to the normal flow
-                    // (fields are already pre-filled, so it's still just one extra click)
-                    if (olympiad?.require_face_verification) {
-                        setHasExistingProfile(true);
-                        setFormStep(3); // skip to face scan
-                        setModalView("form");
-                        return;
-                    }
+
                 }
             } catch { /* no previous data, show full form */ }
         }
@@ -567,7 +559,6 @@ export default function OlympiadDetailPage({ params }: { params: Promise<{ id: s
             if (!form.class_name.trim()){ setFormError(t("errFillClass")); return; }
             if (!form.birth_date)       { setFormError(t("errChooseBirthDate")); return; }
             if (olympiad?.require_certificate) setFormStep(2);
-            else if (olympiad?.require_face_verification) setFormStep(3);
             else await submitApplication();
         } else if (formStep === 2) {
             let certUrl = form.certificate_url;
@@ -578,8 +569,7 @@ export default function OlympiadDetailPage({ params }: { params: Promise<{ id: s
                 setUploading(false);
                 if (res.ok) { const d = await res.json(); certUrl = d.url || ""; setForm(prev => ({ ...prev, certificate_url: certUrl })); }
             }
-            if (olympiad?.require_face_verification) setFormStep(3);
-            else await submitApplication({ certificate_url: certUrl });
+            await submitApplication({ certificate_url: certUrl });
         }
     };
 
@@ -1046,7 +1036,7 @@ export default function OlympiadDetailPage({ params }: { params: Promise<{ id: s
                                     ) : (() => {
                                         // Some steps may be skipped for this olympiad (no cert / no face required) —
                                         // show the progress bar only for steps that actually apply.
-                                        const activeSteps = [1, ...(olympiad?.require_certificate ? [2] : []), ...(olympiad?.require_face_verification ? [3] : [])];
+                                        const activeSteps = [1, ...(olympiad?.require_certificate ? [2] : [])];
                                         const total = activeSteps.length;
                                         const current = activeSteps.indexOf(formStep) + 1 || 1;
                                         return <StepBar current={current} total={total} />;

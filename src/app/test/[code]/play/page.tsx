@@ -2,16 +2,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
+import {createLiveTestCountdown, type LiveTestClock} from "@/utils/liveTestTimer";
 import { GAME_WS_URL, GO_API_URL } from "@/utils/apiData";
 
 interface Question { id: number; text: string; image_url?: string; type: string; options: string; points: number; time_limit: number; }
-interface QMessage { question: Question; index: number; total: number; ends_at: number; }
+interface QMessage extends LiveTestClock { question: Question; index: number; total: number; ends_at: number; }
 interface QuestionResult {
   session_id: number; user_id: number; display_name: string;
-  answered: boolean; is_correct: boolean; points_awarded: number; needs_review: boolean;
+  answered: boolean; is_correct: boolean; points_awarded: number; needs_review: boolean; score: number;
 }
 
-const OPTION_COLORS = ["#FF6B6B", "#4ECDC4", "#FFE66D", "#6C5CE7", "#54A0FF", "#5CE65C"];
+const OPTION_COLOR = "#0c2440";
 const OPTION_LABELS = ["A", "B", "C", "D", "E", "F"];
 const TAB_WARNING_MS = 4000;
 
@@ -20,7 +21,13 @@ export default function PlayPage() {
   const router = useRouter();
   const wsRef = useRef<WebSocket | null>(null);
 
-  const [current, setCurrent] = useState<QMessage | null>(null);
+  const currentRef=useRef<QMessage|null>(null);
+ const submittedRef=useRef(false);
+ const [submission,setSubmission]=useState<"idle"|"sending"|"saved">("idle");
+ const [answerError,setAnswerError]=useState("");
+ const [connected,setConnected]=useState(false);
+ const [manualGrade,setManualGrade]=useState<QuestionResult|null>(null);
+ const [current, setCurrent] = useState<QMessage | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
   const [answered, setAnswered] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -58,30 +65,14 @@ export default function PlayPage() {
   }, []);
 
   useEffect(() => {
-    if (!myUserID) return;
-
-    const existingWs = (window as any).__ltWs as WebSocket | undefined;
-    let ws: WebSocket;
-
-    if (existingWs && existingWs.readyState === WebSocket.OPEN) {
-      ws = existingWs;
-    } else {
-      ws = new WebSocket(`${GAME_WS_URL}/api/live-test/${code}/ws`);
-      ws.onopen = () => {
-        ws.send(JSON.stringify({
-          type: "join",
-          data: { display_name: displayName, character_emoji: "🦊", character_color: "#FF6B6B", user_id: myUserID },
-        }));
-      };
-    }
-    wsRef.current = ws;
-    (window as any).__ltWs = ws;
-
-    const cached = sessionStorage.getItem(`lt_q_${code}`);
-    if (cached) {
-      try { applyQuestion(JSON.parse(cached) as QMessage); sessionStorage.removeItem(`lt_q_${code}`); } catch {}
-    }
-
+    if(!myUserID)return;
+    let cancelled=false;
+    let reconnectTimer:ReturnType<typeof setTimeout>|null=null;
+    const connect=(existing?:WebSocket)=>{
+      if(cancelled)return;
+      const ws=existing?.readyState===WebSocket.OPEN?existing:new WebSocket(`${GAME_WS_URL}/api/live-test/${code}/ws`);
+      wsRef.current=ws;(window as any).__ltWs=ws;
+      const join=()=>{setConnected(true);ws.send(JSON.stringify({type:"join",data:{display_name:displayName,user_id:myUserID}}))};
     ws.onmessage = (e) => {
       try {
         const msg = JSON.parse(e.data);
@@ -89,12 +80,28 @@ export default function PlayPage() {
           setQuestionEnded(null);
           applyQuestion(msg.data as QMessage);
         } else if (msg.type === "question_ended") {
+          if(currentRef.current?.question.id!==msg.data.question_id)return;
           const results: QuestionResult[] = msg.data.results || [];
           setQuestionEnded(msg.data.correct_answer);
           setQuestionResults(results);
-          if (!answered) setAnswered(true);
+          setAnswered(true);
+ setTimeLeft(0);if(timerRef.current)clearInterval(timerRef.current);
           const mine = results.find((r) => r.user_id === myUserID);
-          if (mine) setScore((prev) => prev + mine.points_awarded);
+          if (mine) setScore(mine.score);
+         } else if (msg.type==="time_sync" && currentRef.current?.question.id===msg.data.question_id) {
+          startTimer(msg.data);
+        } else if (msg.type==="answer_ack" && currentRef.current?.question.id===msg.data.question_id) {
+          submittedRef.current=true;setAnswered(true);setSubmission("saved");setAnswerError("");
+          const answer=msg.data.answer || "";
+          setSelected(answer);setTextAnswer(answer);setEssayAnswer(answer);
+          try {const values=JSON.parse(answer);if(Array.isArray(values)){setSelectedMulti(values);setOrderPicked(values);setMatchPairs(Object.fromEntries(values.map((v:string,i:number)=>[i,v])))}}catch{}
+          if(currentRef.current?.question.type==="media")setMediaUrl(answer);
+        } else if (msg.type==="answer_rejected" && currentRef.current?.question.id===msg.data.question_id) {
+          submittedRef.current=false;setAnswered(false);setSubmission("idle");setAnswerError(msg.data.message);
+        } else if (msg.type==="grade_result" && currentRef.current?.question.id===msg.data.question_id) {
+          setManualGrade(msg.data);setScore(msg.data.score);
+        } else if (msg.type==="standings") {
+          const mine=msg.data.sessions?.find((s:{user_id:number})=>s.user_id===myUserID);if(mine)setScore(mine.score);
         } else if (msg.type === "finished") {
           router.push(`/test/${code}/results`);
         } else if (msg.type === "cancelled") {
@@ -103,8 +110,23 @@ export default function PlayPage() {
       } catch {}
     };
 
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [myUserID]);
+      ws.onopen=join;
+      ws.onerror=()=>{};
+      ws.onclose=()=>{
+        if(cancelled)return;
+        setConnected(false);
+        reconnectTimer=setTimeout(()=>connect(),1500);
+      };
+      if(ws.readyState===WebSocket.OPEN)join();
+    };
+    connect((window as any).__ltWs);
+    sessionStorage.removeItem(`lt_q_${code}`);
+    return()=>{
+      cancelled=true;if(reconnectTimer)clearTimeout(reconnectTimer);
+      wsRef.current?.close();delete (window as any).__ltWs;
+      if(timerRef.current)clearInterval(timerRef.current);
+    };
+  },[myUserID,code,displayName]);
 
   // Anti-cheat: flag (not auto-fail) when the student leaves the test tab/app.
   // Browsers don't let JS block tab switching, so detection + reporting to the
@@ -112,6 +134,7 @@ export default function PlayPage() {
   // punishing accidental swipes/notifications as hard as real cheating.
   useEffect(() => {
     const onVisibility = () => {
+      if(document.visibilityState==="visible"&&wsRef.current?.readyState===WebSocket.OPEN){wsRef.current.send(JSON.stringify({type:"sync"}));return}
       if (document.visibilityState !== "hidden" || !current) return;
       setTabSwitches((prev) => {
         const next = prev + 1;
@@ -122,14 +145,24 @@ export default function PlayPage() {
       if (tabWarningTimerRef.current) clearTimeout(tabWarningTimerRef.current);
       tabWarningTimerRef.current = setTimeout(() => setShowTabWarning(false), TAB_WARNING_MS);
     };
+    const clockSync=setInterval(()=>{if(!document.hidden&&wsRef.current?.readyState===WebSocket.OPEN)wsRef.current.send(JSON.stringify({type:"sync"}))},5000);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      clearInterval(clockSync);
       if (tabWarningTimerRef.current) clearTimeout(tabWarningTimerRef.current);
     };
   }, [current]);
 
+  const startTimer=(clock:LiveTestClock)=>{
+    if(timerRef.current)clearInterval(timerRef.current);
+    const remaining=createLiveTestCountdown(clock);
+    const tick=()=>{const seconds=remaining();setTimeLeft(seconds);if(seconds===0&&timerRef.current)clearInterval(timerRef.current)};
+    timerRef.current=setInterval(tick,200);tick();
+  };
+
   const applyQuestion = (q: QMessage) => {
+    currentRef.current=q;submittedRef.current=false;setSubmission("idle");setAnswerError("");setManualGrade(null);
     setCurrent(q);
     setAnswered(false);
     setSelected(null);
@@ -143,18 +176,12 @@ export default function PlayPage() {
     setMediaError("");
     setQuestionEnded(null);
     setQuestionResults([]);
-    if (timerRef.current) clearInterval(timerRef.current);
-    const tick = () => {
-      const left = Math.max(0, q.ends_at - Date.now() / 1000);
-      setTimeLeft(Math.round(left));
-      if (left <= 0) clearInterval(timerRef.current!);
-    };
-    tick();
-    timerRef.current = setInterval(tick, 1000);
+    startTimer(q);
+
   };
 
   const parseOptions = (s: string): string[] => {
-    try { return JSON.parse(s); } catch { return []; }
+    try {const value=JSON.parse(s);return Array.isArray(value)?value:[];} catch { return []; }
   };
   const parseMatchOptions = (s: string): { left: string[]; right: string[] } => {
     try { const o = JSON.parse(s); return { left: o.left || [], right: o.right || [] }; } catch { return { left: [], right: [] }; }
@@ -164,7 +191,9 @@ export default function PlayPage() {
   };
 
   const submitAnswer = (answer: string) => {
-    if (answered || !wsRef.current || !current) return;
+    if (submittedRef.current || answered || !current || timeLeft<=0) return;
+    if(!wsRef.current || wsRef.current.readyState!==WebSocket.OPEN){setAnswerError("Нет связи. Подождите восстановления соединения.");return}
+    submittedRef.current=true;setSubmission("sending");setAnswerError("");
     setAnswered(true);
     wsRef.current.send(JSON.stringify({ type: "answer", data: { question_id: current.question.id, answer } }));
   };
@@ -173,13 +202,13 @@ export default function PlayPage() {
     setSelectedMulti((p) => p.includes(opt) ? p.filter((x) => x !== opt) : [...p, opt]);
 
   const pickOrderItem = (item: string) => {
-    if (answered || orderPicked.includes(item)) return;
+    if (answered || timeLeft<=0 || orderPicked.includes(item)) return;
     setOrderPicked((p) => [...p, item]);
   };
   const resetOrder = () => { if (!answered) setOrderPicked([]); };
 
   const pickMatch = (leftIdx: number, rightVal: string) => {
-    if (answered) return;
+    if (answered || timeLeft<=0) return;
     setMatchPairs((prev) => {
       const next = { ...prev };
       // free up this right value if it was assigned to a different left item
@@ -226,9 +255,8 @@ export default function PlayPage() {
   const orderOpts = qtype === "ordering" ? opts : [];
   const timerPercent = (timeLeft / current.question.time_limit) * 100;
   const correctList = questionEnded ? parseCorrect(questionEnded) : [];
-  const showResult = questionEnded !== null;
-  const needsReview = qtype === "essay" || qtype === "media";
-  const myResult = questionResults.find((r) => r.user_id === myUserID);
+  const showResult = questionEnded !== null || manualGrade!==null;
+    const myResult = manualGrade || questionResults.find((r) => r.user_id === myUserID);
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-gradient-to-br from-slate-gray via-white to-deep-slate">
@@ -240,6 +268,7 @@ export default function PlayPage() {
         </div>
       )}
 
+      {!connected&&<p role="status" className="bg-amber-100 p-2 text-center text-sm text-amber-900">Восстанавливаем соединение…</p>}
       {/* Top bar */}
       <div className="shrink-0 px-3 pt-3 pb-2">
         <div className="mb-1 flex items-center justify-between text-xs text-grey">
@@ -294,11 +323,11 @@ export default function PlayPage() {
           (time's up or the teacher moved on), never right after answering */}
       {showResult && (
         <div className={`mx-3 mb-2 shrink-0 rounded-2xl p-3 text-center text-white ${
-          needsReview ? "bg-orange-500/90" : myResult?.is_correct ? "bg-primary/90" : "bg-red-500/90"
+          myResult?.needs_review ? "bg-orange-500/90" : myResult?.is_correct ? "bg-primary/90" : "bg-red-500/90"
         }`}>
-          {needsReview ? (
+          {myResult?.needs_review ? (
             <div className="text-base font-bold">
-              {myResult?.answered ? "⏳ Ответ отправлен — проверит преподаватель" : "⏰ Время вышло — вы не ответили"}
+              {myResult?.answered ? "⏳ Ожидаем проверку преподавателя" : "⏰ Время вышло — вы не ответили"}
             </div>
           ) : myResult?.answered ? (
             <>
@@ -318,6 +347,8 @@ export default function PlayPage() {
         </div>
       )}
 
+      {answerError&&<p role="alert" className="mx-3 mb-2 rounded-xl bg-red-50 p-3 text-red-700">{answerError}</p>}
+      {answered&&!showResult&&<p role="status" className="mx-3 mb-2 rounded-xl bg-white p-3 text-center font-semibold text-midnight_text">{submission==="sending"?"Отправляем ответ…":submission==="saved"?"✓ Ваш ответ принят. Ожидаем остальных участников.":"Ожидаем результат."}</p>}
       {/* Options — scrollable safety net, but sized to fit without needing it in the normal case */}
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -330,16 +361,19 @@ export default function PlayPage() {
                 return (
                   <button
                     key={i}
-                    disabled={answered}
-                    onClick={() => { setSelected(opt); submitAnswer(opt); }}
+                    disabled={answered || !connected || timeLeft<=0}
+                    aria-pressed={isSelected}
+                    onClick={() => { if(submittedRef.current)return; setSelected(opt); submitAnswer(opt); }}
                     className="flex min-h-[64px] items-center justify-center rounded-2xl border-2 text-center font-semibold text-white transition-all active:scale-95"
                     style={{
-                      background: isCorrectOpt ? "#22c55e" : OPTION_COLORS[i % 6] + (isSelected ? "ee" : "cc"),
-                      borderColor: isCorrectOpt ? "#16a34a" : OPTION_COLORS[i % 6],
+                      background: isSelected ? "#2563eb" : isCorrectOpt ? "#22c55e" : OPTION_COLOR,
+                      boxShadow: isSelected ? "0 0 0 4px #38bdf8" : "none",
+                      borderColor: isCorrectOpt ? "#16a34a" : isSelected ? "#38bdf8" : OPTION_COLOR,
                     }}
                   >
                     <span className="mr-1.5 font-mono font-black text-sm opacity-70">{OPTION_LABELS[i]})</span>
                     <span className="text-lg leading-tight sm:text-xl">{opt}</span>
+                    {isSelected && <span className="ml-2 text-sm font-bold">✓ Выбрано</span>}
                     {isCorrectOpt && <span className="ml-1.5">✅</span>}
                   </button>
                 );
@@ -356,23 +390,26 @@ export default function PlayPage() {
                   return (
                     <button
                       key={i}
-                      disabled={answered}
+                      disabled={answered || !connected || timeLeft<=0}
+                      aria-pressed={isSelected}
                       onClick={() => toggleMulti(opt)}
                       className="flex min-h-[64px] items-center justify-center rounded-2xl border-2 text-center font-semibold text-white transition-all active:scale-95"
                       style={{
-                        background: isCorrectOpt ? "#22c55e" : OPTION_COLORS[i % 6] + (isSelected ? "ee" : "cc"),
-                        borderColor: isCorrectOpt ? "#16a34a" : OPTION_COLORS[i % 6],
+                        background: isSelected ? "#2563eb" : isCorrectOpt ? "#22c55e" : OPTION_COLOR,
+                      boxShadow: isSelected ? "0 0 0 4px #38bdf8" : "none",
+                        borderColor: isCorrectOpt ? "#16a34a" : isSelected ? "#38bdf8" : OPTION_COLOR,
                       }}
                     >
                       <span className="mr-1.5 font-black">{isSelected ? "✓" : OPTION_LABELS[i] + ")"}</span>
                       <span className="text-lg leading-tight sm:text-xl">{opt}</span>
-                      {isCorrectOpt && <span className="ml-1.5">✅</span>}
+                      {isSelected && <span className="ml-2 text-sm font-bold">✓ Выбрано</span>}
+                    {isCorrectOpt && <span className="ml-1.5">✅</span>}
                     </button>
                   );
                 })}
               </div>
               <button
-                disabled={answered || selectedMulti.length === 0}
+                disabled={answered || !connected || timeLeft<=0 || selectedMulti.length === 0}
                 onClick={() => submitAnswer(JSON.stringify(selectedMulti))}
                 className="w-full shrink-0 rounded-2xl bg-primary py-3.5 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
               >
@@ -389,18 +426,21 @@ export default function PlayPage() {
                 return (
                   <button
                     key={v}
-                    disabled={answered}
-                    onClick={() => { setSelected(v); submitAnswer(v); }}
+                    disabled={answered || !connected || timeLeft<=0}
+                    aria-pressed={isSelected}
+                    onClick={() => { if(submittedRef.current)return; setSelected(v); submitAnswer(v); }}
                     className="flex min-h-[100px] flex-col items-center justify-center rounded-2xl border-2 font-extrabold text-white transition-all active:scale-95"
                     style={{
-                      background: isCorrectOpt ? "#22c55e" : OPTION_COLORS[i] + (isSelected ? "ee" : "cc"),
-                      borderColor: isCorrectOpt ? "#16a34a" : OPTION_COLORS[i],
+                      background: isSelected ? "#2563eb" : isCorrectOpt ? "#22c55e" : OPTION_COLOR,
+                      boxShadow: isSelected ? "0 0 0 4px #38bdf8" : "none",
+                      borderColor: isCorrectOpt ? "#16a34a" : isSelected ? "#38bdf8" : OPTION_COLOR,
                     }}
                   >
                     <span className="mb-1 text-4xl">{v === "Туура" ? "✅" : "❌"}</span>
                     {/* Значение (v), отправляемое на сервер, остаётся "Туура"/"Жалган" —
                         совместимость со старыми вопросами в базе; переводим только подпись */}
                     <span className="text-xl sm:text-2xl">{v === "Туура" ? "Верно" : "Неверно"}</span>
+                    {isSelected&&<span className="mt-2 text-sm">✓ Выбрано</span>}
                   </button>
                 );
               })}
@@ -416,16 +456,19 @@ export default function PlayPage() {
                   return (
                     <button
                       key={i}
-                      disabled={answered}
-                      onClick={() => { setSelected(opt); submitAnswer(opt); }}
+                      disabled={answered || !connected || timeLeft<=0}
+                      aria-pressed={isSelected}
+                    onClick={() => { if(submittedRef.current)return; setSelected(opt); submitAnswer(opt); }}
                       className="rounded-2xl border-2 px-3 py-2 text-xl font-bold text-white transition-all active:scale-95 sm:text-2xl"
                       style={{
-                        background: isCorrectOpt ? "#22c55e" : OPTION_COLORS[i % 6] + (isSelected ? "ee" : "cc"),
-                        borderColor: isCorrectOpt ? "#16a34a" : OPTION_COLORS[i % 6],
+                        background: isSelected ? "#2563eb" : isCorrectOpt ? "#22c55e" : OPTION_COLOR,
+                      boxShadow: isSelected ? "0 0 0 4px #38bdf8" : "none",
+                        borderColor: isCorrectOpt ? "#16a34a" : isSelected ? "#38bdf8" : OPTION_COLOR,
                       }}
                     >
                       {opt}
-                      {isCorrectOpt && <span className="ml-2">✅</span>}
+                      {isSelected && <span className="ml-2 text-sm font-bold">✓ Выбрано</span>}
+                    {isCorrectOpt && <span className="ml-2">✅</span>}
                     </button>
                   );
                 })}
@@ -438,12 +481,12 @@ export default function PlayPage() {
               <input
                 value={textAnswer}
                 onChange={(e) => setTextAnswer(e.target.value)}
-                disabled={answered}
+                disabled={answered || !connected || timeLeft<=0}
                 placeholder={qtype === "fill_blank" ? "Впишите пропущенное слово..." : "Введите ваш ответ..."}
                 className="w-full rounded-2xl bg-white px-4 py-4 text-center text-base text-midnight_text placeholder:text-grey/60 border border-slate-200 shadow-sm focus:border-primary focus:outline-none"
               />
               <button
-                disabled={answered || !textAnswer.trim()}
+                disabled={answered || !connected || timeLeft<=0 || !textAnswer.trim()}
                 onClick={() => submitAnswer(textAnswer)}
                 className="w-full rounded-2xl bg-primary py-3.5 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
               >
@@ -457,12 +500,12 @@ export default function PlayPage() {
               <textarea
                 value={essayAnswer}
                 onChange={(e) => setEssayAnswer(e.target.value)}
-                disabled={answered}
+                disabled={answered || !connected || timeLeft<=0}
                 placeholder="Развёрнутый ответ..."
                 className="min-h-0 flex-1 resize-none rounded-2xl bg-white px-4 py-3 text-sm text-midnight_text placeholder:text-grey/60 border border-slate-200 shadow-sm focus:border-primary focus:outline-none"
               />
               <button
-                disabled={answered || !essayAnswer.trim()}
+                disabled={answered || !connected || timeLeft<=0 || !essayAnswer.trim()}
                 onClick={() => submitAnswer(essayAnswer)}
                 className="w-full shrink-0 rounded-2xl bg-primary py-3.5 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
               >
@@ -481,7 +524,7 @@ export default function PlayPage() {
                     <input
                       type="file"
                       accept="image/*,audio/*"
-                      disabled={answered || mediaUploading}
+                      disabled={answered || !connected || timeLeft<=0 || mediaUploading}
                       className="hidden"
                       onChange={(e) => e.target.files?.[0] && uploadMedia(e.target.files[0])}
                     />
@@ -496,7 +539,7 @@ export default function PlayPage() {
                     <audio src={mediaUrl} controls className="w-full" />
                   )}
                   <button
-                    disabled={answered}
+                    disabled={answered || !connected || timeLeft<=0}
                     onClick={() => submitAnswer(mediaUrl)}
                     className="w-full shrink-0 rounded-2xl bg-primary py-3.5 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
                   >
@@ -523,9 +566,9 @@ export default function PlayPage() {
                 {orderOpts.filter((o) => !orderPicked.includes(o)).map((item) => (
                   <button
                     key={item}
-                    disabled={answered}
+                    disabled={answered || !connected || timeLeft<=0}
                     onClick={() => pickOrderItem(item)}
-                    className="rounded-xl border-2 border-slate-200 bg-white px-2 py-1.5 text-left text-lg font-semibold text-midnight_text shadow-sm active:scale-95"
+                    className="rounded-xl border-2 border-[#0c2440] bg-[#0c2440] px-2 py-1.5 text-left text-lg font-semibold text-white shadow-sm active:scale-95"
                   >
                     {item}
                   </button>
@@ -533,14 +576,14 @@ export default function PlayPage() {
               </div>
               <div className="flex shrink-0 gap-2">
                 <button
-                  disabled={answered || orderPicked.length === 0}
+                  disabled={answered || !connected || timeLeft<=0 || orderPicked.length === 0}
                   onClick={resetOrder}
                   className="flex-1 rounded-2xl border border-slate-300 py-3 text-sm font-semibold text-grey disabled:opacity-40"
                 >
                   Сбросить
                 </button>
                 <button
-                  disabled={answered || orderPicked.length !== orderOpts.length}
+                  disabled={answered || !connected || timeLeft<=0 || orderPicked.length !== orderOpts.length}
                   onClick={() => submitAnswer(JSON.stringify(orderPicked))}
                   className="flex-[2] rounded-2xl bg-primary py-3 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
                 >
@@ -556,12 +599,12 @@ export default function PlayPage() {
                 {matchOpts.left.map((l, i) => (
                   <button
                     key={l}
-                    disabled={answered}
+                    disabled={answered || !connected || timeLeft<=0}
                     onClick={() => setMatchActiveLeft(i)}
-                    className={`rounded-xl border-2 px-2 py-1.5 text-left text-base font-semibold active:scale-95 sm:text-lg ${matchActiveLeft === i ? "border-primary bg-primary/10 text-midnight_text" : "border-slate-200 bg-white text-midnight_text shadow-sm"}`}
+                    className={`rounded-xl border-2 px-2 py-1.5 text-left text-base font-semibold active:scale-95 sm:text-lg ${matchActiveLeft === i ? "border-sky-400 bg-[#0c2440] text-white ring-2 ring-sky-400" : "border-[#0c2440] bg-[#0c2440] text-white shadow-sm"}`}
                   >
                     {l}
-                    {matchPairs[i] && <span className="ml-2 text-xs text-grey">→ {matchPairs[i]}</span>}
+                    {matchPairs[i] && <span className="ml-2 text-xs text-white/80">✓ → {matchPairs[i]}</span>}
                   </button>
                 ))}
               </div>
@@ -571,9 +614,9 @@ export default function PlayPage() {
                   return (
                     <button
                       key={r}
-                      disabled={answered || matchActiveLeft === null}
+                      disabled={answered || !connected || timeLeft<=0 || matchActiveLeft === null}
                       onClick={() => matchActiveLeft !== null && pickMatch(matchActiveLeft, r)}
-                      className={`rounded-xl border-2 px-2 py-1.5 text-left text-base font-semibold active:scale-95 disabled:opacity-40 sm:text-lg ${usedBy !== undefined ? "border-green-400 bg-green-50 text-green-700" : "border-slate-200 bg-white text-midnight_text shadow-sm"}`}
+                      className={`rounded-xl border-2 px-2 py-1.5 text-left text-base font-semibold active:scale-95 disabled:opacity-40 sm:text-lg ${usedBy !== undefined ? "border-sky-400 bg-[#0c2440] text-white ring-2 ring-sky-400" : "border-[#0c2440] bg-[#0c2440] text-white shadow-sm"}`}
                     >
                       {r}
                     </button>
@@ -585,7 +628,7 @@ export default function PlayPage() {
           )}
           {qtype === "matching" && (
             <button
-              disabled={answered || Object.keys(matchPairs).length !== matchOpts.left.length}
+              disabled={answered || !connected || timeLeft<=0 || Object.keys(matchPairs).length !== matchOpts.left.length}
               onClick={() => submitAnswer(JSON.stringify(matchOpts.left.map((_, i) => matchPairs[i])))}
               className="mt-2 w-full shrink-0 rounded-2xl bg-primary py-3.5 font-bold text-white shadow-md disabled:opacity-50 active:scale-95"
             >

@@ -21,6 +21,7 @@ interface SubmitResult {
 }
 
 type Stage =
+    | "photo"
     | "loading"       // fetching olympiad + app info
     | "permission"    // ask user to allow camera + mic before face stages
     | "face-setup"    // first-time / re-registration face scan (no stored descriptor)
@@ -175,7 +176,7 @@ export default function TestPage({ params }: { params: Promise<{ id: string; loc
             }
             // Если эта олимпиада не требует верификации лица — вообще не трогаем камеру
             // и сразу пускаем в тест (видео прокторинга тоже не записывается)
-            if (!olym.require_face_verification) {
+            if (!olym.require_face_verification || app.test_started_at) {
                 fetch(`${GO_API_URL}/api/olympiads/${id}/test-questions`, {
                     headers: { Authorization: `Bearer ${token}` },
                 }).then(readQuestions)
@@ -191,9 +192,7 @@ export default function TestPage({ params }: { params: Promise<{ id: string; loc
                 return;
             }
 
-            const target = app.face_embeddings ? "face-check" : "face-setup";
-            nextStageRef.current = target;
-            setStage("permission");
+            setStage("photo");
         }).catch(() => {
             setNoAccessMsg(t("errLoadData"));
             setStage("no-access");
@@ -319,12 +318,14 @@ export default function TestPage({ params }: { params: Promise<{ id: string; loc
 
     // Start camera when entering face-check / face-setup / testing stage
     useEffect(() => {
-        if (stage === "face-check" || stage === "face-setup") {
+        if (stage === "photo") { startCamera(); } else if (stage === "face-check" || stage === "face-setup") {
             startCamera();
             loadMediaPipe();
         } else if (stage === "testing") {
+            if (!olympiad?.require_face_verification) return;
+            let cancelled = false;
             const beginRecording = () => {
-                if (!streamRef.current || mediaRecorderRef.current) {
+                if (cancelled || !streamRef.current || mediaRecorderRef.current) {
                     recDebug("cannot start", { stream: !!streamRef.current, alreadyRecording: !!mediaRecorderRef.current });
                     return;
                 }
@@ -362,25 +363,26 @@ export default function TestPage({ params }: { params: Promise<{ id: string; loc
                     }
                     mediaRecorderRef.current = mr;
                     recDebug("recording started", { state: mr.state });
-                } catch (e) { recDebug("MediaRecorder failed", { error: String(e) }); }
+                } catch (e) { recDebug("MediaRecorder failed", { error: String(e) }); setCamError("Не удалось начать видеозапись. Проверьте разрешение камеры."); }
             };
             // Поток с камеры уже есть с этапа проверки лица — начинаем запись сразу,
             // синхронно, не дожидаясь асинхронного переподключения к <video>. Раньше
-            // запись стартовала только внутри startCamera(true).then(...), и на коротких
+            // запись стартовала только внутри startCamera(false).then(...), и на коротких
             // тестах можно было успеть отправить ответы раньше, чем запись вообще начнётся —
             // видео получалось пустым.
             if (streamRef.current) {
                 beginRecording();
-                startCamera(true); // переподключаем поток к video-элементу теста, не блокируя запись
+                startCamera(false); // переподключаем поток к video-элементу теста, не блокируя запись
             } else {
-                startCamera(true).then(beginRecording);
+                startCamera(false).then(beginRecording);
             }
+            return () => { cancelled = true; };
         } else if (stage !== "permission") {
             // Final stages (submitted, blocked, no-access) — stop camera
             stopCamera();
         }
         // No cleanup return here — would kill stream when transitioning face-check → testing
-    }, [stage, startCamera, stopCamera, loadMediaPipe]);
+    }, [stage, startCamera, stopCamera, loadMediaPipe, olympiad?.require_face_verification]);
 
     // RAF loop — face detection for auto-capture
     useEffect(() => {
@@ -817,6 +819,36 @@ export default function TestPage({ params }: { params: Promise<{ id: string; loc
     );
 
     // ── Permission prompt ─────────────────────────────────
+    if (stage === "photo") return (
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow">
+            <h1 className="text-xl font-bold">Снимок перед началом олимпиады</h1>
+            <p className="my-3 text-gray-600">Посмотрите в камеру. Снимок и видеозапись прохождения будут доступны администратору. Автоматического распознавания лица нет.</p>
+            <video ref={videoRef} autoPlay playsInline muted className="w-full rounded-xl" />
+            {(camError || faceMsg) && <p role="alert" className="my-3 text-red-600">{camError || faceMsg}</p>}
+            <button disabled={verifying} className="mt-4 rounded-xl bg-blue-600 px-5 py-3 text-white disabled:opacity-50" onClick={async () => {
+              if (verifying) return;
+              const video = videoRef.current;
+              if (!video?.videoWidth) { await startCamera(); return; }
+              setVerifying(true); setFaceMsg("");
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = 640; canvas.height = Math.round(video.videoHeight / video.videoWidth * 640);
+                canvas.getContext("2d")!.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const response = await fetch(`${GO_API_URL}/api/olympiads/${id}/start-photo`, {
+                  method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+                  body: JSON.stringify({ photo: canvas.toDataURL("image/jpeg", 0.8) }),
+                });
+                if (!response.ok) { const data = await response.json(); throw new Error(data.error || "Не удалось сохранить снимок"); }
+                const qs = await readQuestions(await fetch(`${GO_API_URL}/api/olympiads/${id}/test-questions`, { headers: { Authorization: `Bearer ${getToken()}` } }));
+                setQuestions(qs); setStartedAt(Date.now()); setStage("testing");
+              } catch (err) { setFaceMsg(err instanceof Error ? err.message : "Ошибка отправки снимка"); }
+              finally { setVerifying(false); }
+            }}>{verifying ? "Сохранение…" : "Сделать снимок и начать тест"}</button>
+          </div>
+        </div>
+    );
+
     if (stage === "permission") return (
         <div className="min-h-screen flex items-center justify-center pb-10 pt-20 px-4" style={{ background:"linear-gradient(145deg,#f0f4ff,#faf5ff)" }}>
             <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full overflow-hidden">

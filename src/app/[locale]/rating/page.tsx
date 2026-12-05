@@ -496,6 +496,9 @@ function TopPodium({ students }: { students: Student[] }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function RatingPage() {
   const t = useTranslations('RatingPage')
+  const [period, setPeriod] = useState('current')
+  const [periodInfo, setPeriodInfo] = useState<{current_year:number; current_quarter:number; periods:{year:number;quarter:number;id:number}[]}|null>(null)
+  const [loadError, setLoadError] = useState('')
   const [students, setStudents] = useState<Student[]>([])
   const [classes, setClasses] = useState<string[]>([])
   const [activeClass, setActiveClass] = useState('all')
@@ -538,14 +541,17 @@ export default function RatingPage() {
   }, [])
 
   useEffect(() => {
-    Promise.all([
-      fetch(`${GO_API_URL}/api/students?lang=${locale}`).then(r => r.json()),
-      fetch(`${GO_API_URL}/api/students/classes?lang=${locale}`).then(r => r.json()),
-    ]).then(([s, c]) => {
-      setStudents(Array.isArray(s) ? s : [])
-      setClasses(Array.isArray(c) ? c : [])
-    }).finally(() => setLoading(false))
-  }, [locale])
+    const controller = new AbortController()
+    setLoading(true); setLoadError(''); setOpenHistory(null); setActiveClass('all')
+    const [year,quarter] = period.split(':')
+    const url = period === 'current' ? '/api/students' : `/api/rating-archive?year=${year}&quarter=${quarter}`
+    const get = (path:string) => fetch(`${GO_API_URL}${path}`, {signal:controller.signal}).then(r => r.ok ? r.json() : Promise.reject(new Error('Не удалось загрузить рейтинг')))
+    Promise.all([get(url),get('/api/rating-periods')]).then(([rows, info]) => {
+      setStudents(rows); setClasses(Array.from(new Set<string>(rows.map((s:Student)=>s.class)))); setPeriodInfo(info)
+    }).catch(e => {if(e.name!=='AbortError'){setStudents([]);setLoadError('Не удалось загрузить рейтинг. Обновите страницу.')}})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+    return ()=>controller.abort()
+  }, [locale,period])
 
   const handleOpenPodium = async () => {
     setPreparing(true)
@@ -602,6 +608,17 @@ export default function RatingPage() {
 
       <div className="container mx-auto px-3 max-w-4xl relative z-10">
 
+        <div className="mb-4 rounded-2xl bg-white p-4">
+          <label className="font-bold">Период рейтинга
+            <select value={period} onChange={e=>setPeriod(e.target.value)} className="ml-3 rounded-lg border p-2">
+              <option value="current">Текущая четверть{periodInfo ? ` · ${periodInfo.current_quarter} · ${periodInfo.current_year}–${periodInfo.current_year+1}` : ''}</option>
+              {periodInfo?.periods.map(p=><option key={p.id} value={`${p.year}:${p.quarter}`}>{p.quarter} четверть · {p.year}–{p.year+1}</option>)}
+              {Array.from(new Set(periodInfo ? [periodInfo.current_year,...periodInfo.periods.map(p=>p.year)] : [])).map(y=><option key={y} value={`${y}:annual`}>Сумма за {y}–{y+1}</option>)}
+            </select>
+          </label>
+          <p className="mt-2 text-sm text-gray-500">Годовая сумма включает закрытые четверти и баллы текущей четверти этого учебного года.</p>
+          {loadError && <p role="alert" className="text-red-600">{loadError}</p>}
+        </div>
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="flex-1">

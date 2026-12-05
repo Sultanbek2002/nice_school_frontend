@@ -14,7 +14,7 @@ interface Session {
   answered_count: number;
 }
 interface LiveTest { title: string; status: string; }
-interface Answer { QuestionID: number; IsCorrect: boolean; Answer: string; PointsAwarded: number; }
+interface Answer { question_id: number; is_correct: boolean; answer: string; points_awarded: number; needs_review: boolean; }
 interface Question { ID: number; text: string; type: string; correct: string; points: number; }
 interface MyResult { session: Session; answers: Answer[]; questions: Question[]; }
 
@@ -25,7 +25,8 @@ export default function ResultsPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [test, setTest] = useState<LiveTest | null>(null);
   const [myResult, setMyResult] = useState<MyResult | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error,setError]=useState("");
+ const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"my" | "all">("my");
 
   useEffect(() => {
@@ -39,8 +40,10 @@ export default function ResultsPage() {
       uid = stored ? parseInt(stored, 10) : 0;
     }
 
+    let cancelled=false;
+ const load=async()=>{
     const fetchAll = fetch(`${GO_API_URL}/api/live-test/${code}/results`)
-      .then((r) => r.json())
+      .then((r) => {if(!r.ok)throw Error("Не удалось загрузить результаты");return r.json()})
       .then((d) => { setTest(d.test); setSessions(d.sessions || []); });
 
     const fetchMy = uid
@@ -50,7 +53,9 @@ export default function ResultsPage() {
           .catch(() => {})
       : Promise.resolve();
 
-    Promise.all([fetchAll, fetchMy]).finally(() => setLoading(false));
+    try{await Promise.all([fetchAll, fetchMy]);if(!cancelled)setError("")}catch{if(!cancelled)setError("Не удалось загрузить результаты. Повторяем запрос…")}finally{if(!cancelled)setLoading(false)}
+ };
+ load();const timer=setInterval(()=>{if(!document.hidden)load()},5000);return()=>{cancelled=true;clearInterval(timer)};
   }, [code]);
 
   if (loading) {
@@ -63,10 +68,10 @@ export default function ResultsPage() {
 
   const top3 = sessions.slice(0, 3);
   const myRank = myResult ? sessions.findIndex((s) => s.ID === myResult.session.ID) + 1 : 0;
-  const correctCount = myResult ? myResult.answers.filter((a) => a.IsCorrect).length : 0;
+  const correctCount = myResult ? myResult.answers.filter((a) => a.is_correct).length : 0;
 
   const parseCorrect = (s: string): string => {
-    try { return JSON.parse(s).join(", "); } catch { return s; }
+    try { const value=JSON.parse(s);return Array.isArray(value)?value.join(", "):String(value); } catch { return s; }
   };
 
   return (
@@ -78,6 +83,7 @@ export default function ResultsPage() {
 
       <div className="relative mx-auto max-w-lg">
 
+        {error&&<p role="alert" className="mb-3 text-red-600">{error}</p>}
         {/* Header */}
         <div className="mb-5 text-center">
           <div className="mb-2 text-4xl sm:text-5xl">🏆</div>
@@ -117,7 +123,7 @@ export default function ResultsPage() {
                   <div className="text-xs text-grey">баллов</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold text-midnight_text">{correctCount}/{myResult.answers.length}</div>
+                  <div className="text-3xl font-extrabold text-midnight_text">{correctCount}/{myResult.questions.length}</div>
                   <div className="text-xs text-grey">правильных ответов</div>
                 </div>
                 {myRank > 0 && (
@@ -131,26 +137,27 @@ export default function ResultsPage() {
 
             <div className="flex flex-col gap-2">
               {myResult.questions.map((q) => {
-                const ans = myResult.answers.find((a) => a.QuestionID === q.ID);
+                const ans = myResult.answers.find((a) => a.question_id === q.ID);
                 return (
                   <div
                     key={q.ID}
-                    className={`rounded-xl bg-white px-4 py-3 shadow-sm border ${ans?.IsCorrect ? "border-green-200" : "border-red-200"}`}
+                    className={`rounded-xl bg-white px-4 py-3 shadow-sm border ${ans?.needs_review ? "border-amber-200" : ans?.is_correct ? "border-green-200" : ans && ans.points_awarded>0 ? "border-amber-200" : "border-red-200"}`}
                   >
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 text-lg">{ans?.IsCorrect ? "✅" : "❌"}</span>
+                      <span className="mt-0.5 text-lg">{ans?.needs_review ? "⏳" : ans?.is_correct ? "✅" : ans && ans.points_awarded>0 ? "☑️" : "❌"}</span>
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-midnight_text">{q.text}</p>
+                        <p className="text-xs text-grey">{!ans?"Нет ответа":ans.needs_review?"Ожидает проверки":ans.is_correct?"Правильно":ans.points_awarded>0?"Частично правильно":"Неправильно"}</p>
                         {ans && (
                           <p className="mt-0.5 text-xs text-grey">
-                            Ваш ответ: <span className="text-midnight_text">{ans.Answer || "—"}</span>
+                            Ваш ответ: <span className="text-midnight_text">{parseCorrect(ans.answer) || "—"}</span>
                           </p>
                         )}
-                        {!ans?.IsCorrect && (
+                        {!ans?.needs_review && !ans?.is_correct && !["essay","media"].includes(q.type) && (
                           <p className="mt-0.5 text-xs text-green-600">Правильный ответ: {parseCorrect(q.correct)}</p>
                         )}
-                        {ans?.IsCorrect && (
-                          <p className="mt-0.5 text-xs text-green-600">+{ans.PointsAwarded} баллов</p>
+                        {ans && !ans.needs_review && (
+                          <p className="mt-0.5 text-xs text-green-600">+{ans.points_awarded} баллов</p>
                         )}
                       </div>
                     </div>

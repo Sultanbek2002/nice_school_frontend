@@ -74,8 +74,7 @@ const ContactForm = () => {
     <section id='contact' className='scroll-mt-12 py-10'>
       <div className='container'>
         <div className='grid grid-cols-12'>
-          {/* Используем тот же фоновый класс, что и в Newsletter */}
-          <div className='col-span-12 bg-newsletter-bg bg-cover bg-no-repeat rounded-3xl px-6 py-60 md:py-30 md:px-12 lg:px-24 shadow-xl'>
+          <div className='col-span-12 bg-midnight_text rounded-3xl px-6 py-60 md:py-30 md:px-12 lg:px-24 shadow-xl'>
 
             <div className='max-w-4xl mx-auto'>
               <div className='text-center mb-10'>

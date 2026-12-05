@@ -7,6 +7,7 @@ import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, OG_IMAGE } fro
 import SiteChrome from '@/app/components/Layout/SiteChrome'
 import Preloader from '@/app/components/Preloader'
 import RouteLoader from '@/app/components/RouteLoader'
+import SupportWidget from '@/app/components/SupportWidget'
 import VisitTracker from '@/app/components/VisitTracker'
 import { getSiteStructure } from '@/utils/apiData'
 
@@ -125,6 +126,7 @@ export default async function RootLayout({
           <Preloader />
           <RouteLoader />
           <VisitTracker />
+          <SupportWidget />
           <SiteChrome navData={navLinks} contactData={schoolInfo}>
             {children}
           </SiteChrome>

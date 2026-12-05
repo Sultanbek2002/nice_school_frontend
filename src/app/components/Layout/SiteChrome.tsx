@@ -8,7 +8,7 @@ import Footer from "./Footer";
 // pt-20> offset) were pushing that content past 100dvh and forcing the whole
 // page to scroll, defeating the point. Those two routes render standalone.
 function isFullscreenTestRoute(pathname: string): boolean {
-  return /^\/test\/[^/]+\/(lobby|play)(\/|$)/.test(pathname);
+  return /^\/test\/[^/]+\/(lobby|play|results)(\/|$)/.test(pathname);
 }
 
 export default function SiteChrome({
