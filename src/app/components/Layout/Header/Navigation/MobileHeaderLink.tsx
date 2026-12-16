@@ -5,8 +5,10 @@ import { Link as LocaleLink } from "@/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { HeaderType } from "@/app/types/menu";
 import { isLocaleExcludedPath } from "@/i18n/excludedPaths";
+import { useTranslations } from "next-intl";
 
 const MobileHeaderLink: React.FC<{ item: HeaderType }> = ({ item }) => {
+  const t = useTranslations("Header");
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const path = usePathname();
   const Link = isLocaleExcludedPath(item.href) ? NextLink : LocaleLink;
@@ -35,6 +37,11 @@ const MobileHeaderLink: React.FC<{ item: HeaderType }> = ({ item }) => {
             <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
           )}
           {item.label}
+          {item.isNew && (
+            <span className="rounded-full bg-red-500 px-1.5 py-[3px] text-[9px] font-bold uppercase leading-none tracking-wide text-white animate-pulse">
+              {t("newBadge")}
+            </span>
+          )}
         </span>
         {item.submenu && (
           <svg

@@ -12,6 +12,7 @@ import { HeaderType } from '@/app/types/menu'
 import Signin from '../../Auth/SignIn/Signin'
 import Cookies from 'js-cookie'
 import { useNotifications } from '@/hooks/useNotifications'
+import { useWhatsNew } from '@/hooks/useWhatsNew'
 
 interface HeaderProps {
   navData: HeaderType[];
@@ -62,11 +63,16 @@ const Header: React.FC<HeaderProps> = ({ navData, contactData }) => {
   ];
   // 2. Объединяем меню с бэкенда с постоянными пунктами меню
   const baseNavData = navData || [];
-  const combinedNavData = [...fixedMenus, ...baseNavData];
+  const newLinks = useWhatsNew()
+  const combinedNavData = [...fixedMenus, ...baseNavData].map(item =>
+    newLinks.has(item.href) ? { ...item, isNew: true } : item
+  );
+  const anyNew = combinedNavData.some(item => item.isNew)
 
   const visibleNavData = combinedNavData.slice(0, splitAt)
   const hiddenNavData = combinedNavData.slice(splitAt)
   const hasMoreItems = hiddenNavData.length > 0
+  const moreHasNew = hiddenNavData.some(item => item.isNew)
 
   const [userInitial, setUserInitial] = useState<string | null>(null)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -191,8 +197,11 @@ const Header: React.FC<HeaderProps> = ({ navData, contactData }) => {
                     onMouseEnter={openMore}
                     onMouseLeave={closeMore}
                   >
-                    <button className="flex items-center gap-1 text-midnight_text hover:text-primary transition-colors font-medium">
+                    <button className="relative flex items-center gap-1 text-midnight_text hover:text-primary transition-colors font-medium">
                       <span>{t('more')}</span>
+                      {moreHasNew && (
+                        <span className="absolute -top-1 -right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
+                      )}
                       <Icon icon="solar:alt-arrow-down-bold" width={16} />
                     </button>
                     {moreOpen && (
@@ -203,7 +212,7 @@ const Header: React.FC<HeaderProps> = ({ navData, contactData }) => {
                       >
                         {hiddenNavData.map((item, index) => (
                           <div key={index} className="px-4 py-2 hover:bg-primary/5 rounded-lg mx-1">
-                            <HeaderLink item={item} />
+                            <HeaderLink item={item} inline />
                           </div>
                         ))}
                       </div>
@@ -216,9 +225,12 @@ const Header: React.FC<HeaderProps> = ({ navData, contactData }) => {
             <div className="flex items-center gap-3 flex-shrink-0 ml-auto">
               <button
                 onClick={() => setNavbarOpen(!navbarOpen)}
-                className="lg:hidden p-1 text-midnight_text"
+                className="lg:hidden relative p-1 text-midnight_text"
               >
                 <Icon icon={navbarOpen ? "solar:close-circle-bold" : "solar:hamburger-menu-broken"} width={34} />
+                {anyNew && !navbarOpen && (
+                  <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
+                )}
               </button>
 
               <LanguageSwitcher />

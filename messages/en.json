@@ -18,6 +18,7 @@
       "days": "{count} d"
     },
     "more": "More",
+    "newBadge": "new",
     "notifications": "Notifications",
     "signIn": "Sign in",
     "markAllRead": "Mark all as read",

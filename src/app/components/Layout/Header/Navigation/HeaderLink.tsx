@@ -5,8 +5,12 @@ import { Link as LocaleLink } from "@/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { HeaderType } from "@/app/types/menu";
 import { isLocaleExcludedPath } from "@/i18n/excludedPaths";
+import { useTranslations } from "next-intl";
 
-const HeaderLink: React.FC<{ item: HeaderType }> = ({ item }) => {
+// inline: put the "new" badge next to the label (dropdown lists) instead of
+// floating it above the label, where it doesn't change the item's width.
+const HeaderLink: React.FC<{ item: HeaderType; inline?: boolean }> = ({ item, inline }) => {
+  const t = useTranslations("Header");
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const path = usePathname(); // Get the current path from Next.js router
   const [isActive, setIsActive] = useState(false);
@@ -45,6 +49,15 @@ const HeaderLink: React.FC<{ item: HeaderType }> = ({ item }) => {
         }`}
       >
         {item.label}
+        {item.isNew && (
+          <span
+            className={`${
+              inline ? "ml-2" : "absolute -top-3.5 -right-5"
+            } pointer-events-none rounded-full bg-red-500 px-1.5 py-[3px] text-[9px] font-bold uppercase leading-none tracking-wide text-white shadow-sm animate-pulse`}
+          >
+            {t("newBadge")}
+          </span>
+        )}
         {item.submenu && (
           <svg
             xmlns="http://www.w3.org/2000/svg"
