@@ -881,7 +881,17 @@
     "size": "Көлөмү",
     "kb": "КБ",
     "mb": "МБ",
-    "details": "Кененирээк"
+    "details": "Кененирээк",
+    "screenshots": "Скриншоттор",
+    "downloadFor": "{platform} үчүн жүктөө",
+    "getOn": "Дүкөндө ачуу",
+    "yourSystem": "Сиздин система",
+    "otherPlatforms": "Башка платформалар",
+    "choosePlatform": "Платформаңызды тандаңыз",
+    "close": "Жабуу",
+    "prev": "Артка",
+    "next": "Алдыга",
+    "platforms": "Платформалар"
   },
   "ManagementForm": {
     "linkInvalid": "Шилтеме жараксыз",

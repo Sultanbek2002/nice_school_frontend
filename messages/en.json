@@ -881,7 +881,17 @@
     "size": "Size",
     "kb": "KB",
     "mb": "MB",
-    "details": "Details"
+    "details": "Details",
+    "screenshots": "Screenshots",
+    "downloadFor": "Download for {platform}",
+    "getOn": "Open in store",
+    "yourSystem": "Your system",
+    "otherPlatforms": "Other platforms",
+    "choosePlatform": "Choose your platform",
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next",
+    "platforms": "Platforms"
   },
   "ManagementForm": {
     "linkInvalid": "The link is invalid",

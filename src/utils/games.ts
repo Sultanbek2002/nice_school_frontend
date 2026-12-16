@@ -33,3 +33,12 @@ export function formatFileSize(bytes: number | undefined, t: (key: string) => st
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} ${t('kb')}`
   return `${(bytes / 1024 / 1024).toFixed(1)} ${t('mb')}`
 }
+
+// Platforms a downloadable game can be built for (matches the backend list).
+export const PLATFORM_INFO: Record<string, { label: string; icon: string }> = {
+  windows: { label: 'Windows', icon: '🪟' },
+  macos: { label: 'macOS', icon: '🍎' },
+  linux: { label: 'Linux', icon: '🐧' },
+  android: { label: 'Android', icon: '🤖' },
+  ios: { label: 'iOS', icon: '📱' },
+}

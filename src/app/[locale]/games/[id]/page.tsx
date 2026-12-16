@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import GamePlayer from "./GamePlayer";
+import GameDownloads, { type GameDownload } from "./GameDownloads";
+import GameScreenshots from "./GameScreenshots";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
 import { RelatedGameCard, RelatedSectionBlock } from "@/app/components/RelatedSection";
 import { pageMetadata, truncate, SITE_NAME } from "@/utils/seo";
-import { formatFileSize, gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
+import { PLATFORM_INFO, formatFileSize, gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
 
 interface Game {
   ID: number;
@@ -22,6 +24,8 @@ interface Game {
   external_url: string;
   developer_name: string;
   developer_avatar: string;
+  downloads?: GameDownload[] | null;
+  screenshots?: string[] | null;
   CreatedAt: string;
 }
 
@@ -78,6 +82,15 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
   const typeLabel = gameTypeLabel(game.game_type, t);
   const fileSize = formatFileSize(game.file_size, t);
   const actionUrl = kind === "link" ? safeExternalUrl(game.external_url) : fixImageUrl(game.file_url, '');
+  // Per-platform builds; store links must be http(s), files go through /uploads.
+  const platformDownloads = (game.downloads ?? [])
+    .map((d) => ({
+      d,
+      href: d.url ? safeExternalUrl(d.url) : fixImageUrl(d.file_url ?? '', ''),
+      size: formatFileSize(d.file_size, t),
+    }))
+    .filter((x) => x.href);
+  const screenshots = (game.screenshots ?? []).map((src) => fixImageUrl(src, '')).filter(Boolean);
 
   return (
     <main className="min-h-screen pt-24 pb-16">
@@ -100,7 +113,9 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
               <p className="text-slate-300 text-sm mb-8 max-w-md mx-auto">
                 {kind === "link" ? t("linkHint") : t("downloadHint")}
               </p>
-              {!actionUrl ? (
+              {kind === "download" && platformDownloads.length > 0 ? (
+                <GameDownloads downloads={platformDownloads} />
+              ) : !actionUrl ? (
                 <p className="text-slate-400">{t("noFile")}</p>
               ) : kind === "link" ? (
                 <a
@@ -122,7 +137,7 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
                   {t("downloadGame")}
                 </a>
               )}
-              {kind === "download" && game.file_name && (
+              {kind === "download" && platformDownloads.length === 0 && game.file_name && (
                 <p className="text-slate-400 text-xs mt-4">
                   {game.file_name}{fileSize ? ` · ${fileSize}` : ""}
                 </p>
@@ -158,7 +173,7 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
             {/* Instructions */}
             {game.instructions && (
               <div className="bg-slate-50 rounded-2xl p-5">
-                <h2 className="font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <h2 className="!text-base font-bold text-slate-700 mb-3 flex items-center gap-2">
                   <span className="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-xs">?</span>
                   {t("instructions")}
                 </h2>
@@ -167,6 +182,8 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
                 </div>
               </div>
             )}
+
+            <GameScreenshots images={screenshots} title={game.title} />
           </div>
 
           {/* Right: developer card */}
@@ -194,13 +211,21 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
                   <span className="text-slate-400">{t("format")}</span>
                   <span className="font-semibold text-slate-700">{typeLabel}</span>
                 </div>
-                {kind === "download" && game.file_name && (
+                {kind === "download" && platformDownloads.length > 0 && (
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span className="text-slate-400 shrink-0">{t("platforms")}</span>
+                    <span className="font-semibold text-slate-700 text-right">
+                      {platformDownloads.map((x) => PLATFORM_INFO[x.d.platform]?.label ?? x.d.platform).join(", ")}
+                    </span>
+                  </div>
+                )}
+                {kind === "download" && platformDownloads.length === 0 && game.file_name && (
                   <div className="flex justify-between gap-3 text-sm">
                     <span className="text-slate-400 shrink-0">{t("file")}</span>
                     <span className="font-semibold text-slate-700 truncate" title={game.file_name}>{game.file_name}</span>
                   </div>
                 )}
-                {kind === "download" && fileSize && (
+                {kind === "download" && platformDownloads.length === 0 && fileSize && (
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-400">{t("size")}</span>
                     <span className="font-semibold text-slate-700">{fileSize}</span>

@@ -881,7 +881,17 @@
     "size": "Размер",
     "kb": "КБ",
     "mb": "МБ",
-    "details": "Подробнее"
+    "details": "Подробнее",
+    "screenshots": "Скриншоты",
+    "downloadFor": "Скачать для {platform}",
+    "getOn": "Открыть в магазине",
+    "yourSystem": "Ваша система",
+    "otherPlatforms": "Другие платформы",
+    "choosePlatform": "Выберите вашу платформу",
+    "close": "Закрыть",
+    "prev": "Назад",
+    "next": "Вперёд",
+    "platforms": "Платформы"
   },
   "ManagementForm": {
     "linkInvalid": "Ссылка недействительна",
