@@ -214,8 +214,19 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
                 {kind === "download" && platformDownloads.length > 0 && (
                   <div className="flex justify-between gap-3 text-sm">
                     <span className="text-slate-400 shrink-0">{t("platforms")}</span>
-                    <span className="font-semibold text-slate-700 text-right">
-                      {platformDownloads.map((x) => PLATFORM_INFO[x.d.platform]?.label ?? x.d.platform).join(", ")}
+                    <span className="font-semibold text-slate-700 flex flex-wrap justify-end gap-x-3 gap-y-1">
+                      {platformDownloads.map((x) => {
+                        const info = PLATFORM_INFO[x.d.platform];
+                        return (
+                          <span key={x.d.platform} className="inline-flex items-center gap-1.5">
+                            {info && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={info.logo} alt="" className="w-4 h-4 object-contain" />
+                            )}
+                            {info?.label ?? x.d.platform}
+                          </span>
+                        );
+                      })}
                     </span>
                   </div>
                 )}

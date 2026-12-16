@@ -35,10 +35,11 @@ export function formatFileSize(bytes: number | undefined, t: (key: string) => st
 }
 
 // Platforms a downloadable game can be built for (matches the backend list).
-export const PLATFORM_INFO: Record<string, { label: string; icon: string }> = {
-  windows: { label: 'Windows', icon: '🪟' },
-  macos: { label: 'macOS', icon: '🍎' },
-  linux: { label: 'Linux', icon: '🐧' },
-  android: { label: 'Android', icon: '🤖' },
-  ios: { label: 'iOS', icon: '📱' },
+// logo: OS logo in /public/images/os (local files, no icon API at runtime).
+export const PLATFORM_INFO: Record<string, { label: string; logo: string }> = {
+  windows: { label: 'Windows', logo: '/images/os/windows.svg' },
+  macos: { label: 'macOS', logo: '/images/os/apple.svg' },
+  linux: { label: 'Linux', logo: '/images/os/linux.svg' },
+  android: { label: 'Android', logo: '/images/os/android.svg' },
+  ios: { label: 'iOS', logo: '/images/os/apple.svg' },
 }
