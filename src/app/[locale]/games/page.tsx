@@ -41,9 +41,10 @@ function formatDate(d: string, locale: string) {
 const ACTION_BUTTON =
   "mt-auto w-full py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-2xl font-bold text-sm text-center transition-colors shadow-md shadow-teal-100 active:scale-95 duration-150 flex items-center justify-center gap-2";
 
-// The card's main button does the game's action right away: open the player
-// page, go to the external site, or download the file. The cover and title
-// always lead to the game's own page with the description and instructions.
+// The card's main button: open the player page or go to the external site.
+// A downloadable game always goes to its own page first — the visitor picks
+// the file for their OS there (Windows, Android, macOS, ...). The cover and
+// title always lead to the game's own page too.
 function GameAction({ game, href }: { game: any; href: string }) {
   const t = useTranslations("Games");
   const kind = gameKind(game.game_type);
@@ -58,12 +59,12 @@ function GameAction({ game, href }: { game: any; href: string }) {
         </a>
       );
     }
-  } else if (kind === "download" && game.file_url) {
+  } else if (kind === "download") {
     return (
-      <a href={fixImageUrl(game.file_url, "")} download={game.file_name || true} className={ACTION_BUTTON}>
-        <Icon icon="solar:download-minimalistic-bold" width={18} />
-        {t("download")}
-      </a>
+      <Link href={href} className={ACTION_BUTTON}>
+        {t("details")}
+        <span aria-hidden>→</span>
+      </Link>
     );
   }
   return (
