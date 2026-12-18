@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import GameScreenshots from "../../[id]/GameScreenshots";
 import SiteGameProgress from "./SiteGameProgress";
+import ExpandableText from "../../ExpandableText";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
 import { RelatedGameCard, RelatedSectionBlock } from "@/app/components/RelatedSection";
 import { pageMetadata, truncate, SITE_NAME } from "@/utils/seo";
@@ -106,7 +107,7 @@ export default async function SiteGamePage({ params }: { params: Promise<{ id: s
                 <span className="bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-1 rounded-full">{tr("site")}</span>
               </div>
               <h1 className="text-3xl font-black text-slate-800">{game.title}</h1>
-              {game.description && <p className="text-slate-500 mt-2 leading-relaxed whitespace-pre-line">{game.description}</p>}
+              {game.description && <ExpandableText text={game.description} className="text-slate-500 mt-2 leading-relaxed" />}
             </div>
 
             {game.instructions && (
@@ -115,7 +116,7 @@ export default async function SiteGamePage({ params }: { params: Promise<{ id: s
                   <span className="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-xs">?</span>
                   {t("instructions")}
                 </h2>
-                <div className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">{game.instructions}</div>
+                <ExpandableText text={game.instructions} className="text-sm text-slate-600 leading-relaxed" maxChars={500} maxLines={8} foldedHeight="10rem" />
               </div>
             )}
 

@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const BACKEND = process.env.BACKEND_URL || "http://172.20.10.2:8080";
-const ENGINES = new Set(["html-css", "python-bek", "python-life", "python-lab", "python-pro"]);
+const ENGINES = new Set(["html-css", "python-bek", "python-life", "python-lab", "python-pro", "python-math"]);
 const LANGS = new Set(["ru", "ky", "en"]);
 
 // JSON inside <script>: nothing in it may end the script.

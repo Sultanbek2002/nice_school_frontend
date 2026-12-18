@@ -846,6 +846,8 @@
     "join": "Join"
   },
   "Games": {
+    "showMore": "Show more",
+    "showLess": "Show less",
     "gamequizTitle": "Ship race",
     "gamequizDescription": "A team answer race. Whoever answers faster and more accurately takes the lead!",
     "gamequizInstructions": "1. Press the “Play” button\n2. Get your team code\n3. Answer the questions\n4. The fastest team wins!",
