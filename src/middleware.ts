@@ -11,6 +11,6 @@ export const config = {
   // the middleware saw them it would redirect them to /ru/go-backend/... (404),
   // breaking every client-side API call and uploaded image.
   matcher: [
-    '/((?!api|go-backend|uploads|_next|_vercel|test|gamequiz/join|gamequiz/host|gamequiz/play|.*\\..*).*)',
+    '/((?!api|go-backend|uploads|_next|_vercel|test|play/|gamequiz/join|gamequiz/host|gamequiz/play|.*\\..*).*)',
   ],
 }

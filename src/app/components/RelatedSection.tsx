@@ -60,7 +60,7 @@ export function RelatedGameCard({ game, href }: { game: any; href: string }) {
         {game.thumbnail ? (
           <Image src={game.thumbnail} alt={game.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-4xl opacity-30">🎮</div>
+          <div className="w-full h-full" />
         )}
         <span className="absolute top-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{gameTypeLabel(game.game_type, t)}</span>
         <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full border-2 border-white shadow bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center">

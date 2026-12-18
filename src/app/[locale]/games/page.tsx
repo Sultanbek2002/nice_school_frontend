@@ -5,6 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
 import { gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
+import PlayerRoom from "./PlayerRoom";
+import ActivePlayers from "./ActivePlayers";
+import { getSession, loadSiteGames, onSessionChange, playHref, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
 
 interface Game {
   ID: number;
@@ -48,6 +51,15 @@ const ACTION_BUTTON =
 function GameAction({ game, href }: { game: any; href: string }) {
   const t = useTranslations("Games");
   const kind = gameKind(game.game_type);
+  if (game.site) {
+    // a game of the site opens as its own page (/play/12), outside the locale routes
+    return (
+      <a href={game.playHref} className={ACTION_BUTTON}>
+        <span>▶</span>
+        {t("play")}
+      </a>
+    );
+  }
   if (kind === "link") {
     const url = safeExternalUrl(game.external_url);
     if (url) {
@@ -78,14 +90,14 @@ function GameAction({ game, href }: { game: any; href: string }) {
 function GameCard({ game, href }: { game: any; href: string }) {
   const t = useTranslations("Games");
   const locale = useLocale();
+  const Go = Link;
   return (
     <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col">
-      <Link href={href} className="relative block h-52 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
+      <Go href={href} className="relative block h-52 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
         {game.thumbnail ? (
           <img src={fixImageUrl(game.thumbnail, '')} alt={game.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <div className="text-7xl opacity-30">🎮</div>
           </div>
         )}
         <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wider">
@@ -98,7 +110,12 @@ function GameCard({ game, href }: { game: any; href: string }) {
             <span className="text-white text-sm font-bold">{(game.developer_name || "N").charAt(0).toUpperCase()}</span>
           </div>
         )}
-      </Link>
+        {game.progress && (
+          <span className="absolute top-3 right-3 bg-teal-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
+            ✓ {game.progress.solved} / {game.progress.total}
+          </span>
+        )}
+      </Go>
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs text-slate-400 font-medium">{game.developer_name}</span>
@@ -106,7 +123,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
           <span className="text-xs text-slate-400">{formatDate(game.date || game.CreatedAt, locale)}</span>
         </div>
         <h3 className="font-bold text-slate-800 text-lg leading-snug mb-2 group-hover:text-teal-600 transition-colors">
-          <Link href={href}>{game.title}</Link>
+          <Go href={href}>{game.title}</Go>
         </h3>
         <p className="text-slate-500 text-sm line-clamp-2 mb-4 flex-1">{game.description}</p>
         {game.instructions && (
@@ -127,6 +144,43 @@ export default function GamesPage() {
   const locale = useLocale();
   const t = useTranslations("Games");
 
+  // games played as pages of the site, and the signed-in student's progress in them
+  const [player, setPlayer] = useState<Player | null>(null);
+  const [site, setSite] = useState<{ games: SiteGame[]; mine: Record<number, MyGame> }>({ games: [], mine: {} });
+  useEffect(() => {
+    let stop = false;
+    const refresh = () => {
+      setPlayer(getSession()?.player ?? null);
+      loadSiteGames().then((d) => {
+        if (!stop) {
+          setSite(d);
+          setPlayer(getSession()?.player ?? null);
+        }
+      });
+    };
+    refresh();
+    const off = onSessionChange(refresh);
+    return () => {
+      stop = true;
+      off();
+    };
+  }, []);
+  const siteGames = site.games.map((g) => ({
+    id: `play-${g.id}`,
+    site: true,
+    href: siteGameHref(g.id),
+    playHref: playHref(g.id),
+    title: g.title,
+    description: g.description || "",
+    instructions: g.instructions || "",
+    thumbnail: g.thumbnail,
+    game_type: "HTML",
+    developer_name: "NICE School",
+    developer_avatar: "",
+    date: g.created_at,
+    progress: site.mine[g.id],
+  }));
+
   useEffect(() => {
     fetch(`${GO_API_URL}/api/games?lang=${locale}`)
       .then(r => r.ok ? r.json() : [])
@@ -140,7 +194,7 @@ export default function GamesPage() {
     description: t("gamequizDescription"),
     instructions: t("gamequizInstructions"),
   };
-  const allGames = [gamequizCard, ...games];
+  const allGames = [...siteGames, gamequizCard, ...games];
   const q = search.trim().toLowerCase();
   const filtered = q
     ? allGames.filter(g =>
@@ -153,13 +207,15 @@ export default function GamesPage() {
 
   return (
     <main className="min-h-screen pt-28 pb-16 px-4">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-black text-slate-800 mb-2">{t("title")}</h1>
           <p className="text-slate-500 text-lg">{t("subtitle")}</p>
           <div className="w-16 h-1 bg-teal-500 mt-3 rounded-full" />
         </div>
+
+        <PlayerRoom player={player} games={site.games} mine={site.mine} />
 
         {/* Search */}
         <div className="relative max-w-md mb-8">
@@ -184,15 +240,16 @@ export default function GamesPage() {
           )}
         </div>
 
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Games grid */}
+        <div className="flex-1 min-w-0 w-full">
         {filtered.length === 0 ? (
           <div className="text-center py-20">
-            <div className="text-6xl mb-4">🎮</div>
             <p className="text-slate-400 text-lg font-medium">{t("nothingFound", { query: search })}</p>
             <p className="text-slate-300 text-sm mt-1">{t("tryAnother")}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {filtered.map((game: any) => (
               <GameCard
                 key={game.id ?? game.ID}
@@ -202,6 +259,13 @@ export default function GamesPage() {
             ))}
           </div>
         )}
+        </div>
+
+        {/* active students: a narrow column beside the games */}
+        <div className="w-full lg:w-64 shrink-0">
+          <ActivePlayers refreshKey={site} />
+        </div>
+        </div>
       </div>
     </main>
   );

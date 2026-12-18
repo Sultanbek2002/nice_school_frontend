@@ -46,7 +46,6 @@ export default function GamePlayer({ gameUrl, title, gameType }: Props) {
       {/* Start screen */}
       {!started && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900">
-          <div className="text-6xl mb-4">🎮</div>
           <h2 className="text-white text-2xl font-black mb-2">{title}</h2>
           <p className="text-slate-400 text-sm mb-8">{t("clickToStart")}</p>
           <button

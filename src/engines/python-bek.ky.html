@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!--NICE_TITLE--></title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, весёлый, терпеливый — как старший брат, который учит
+   IDEA: мультфильм про Бекжана — каждая строка кода становится его действием
+   PICTURE: живая сцена: горы Ала-Тоо, юрта, Бекжан в ак-калпаке, сундуки-переменные
+   COLOUR & TYPE: красный флага #d7192b, солнечный жёлтый #ffc21a, войлочный синий #1f3b73 на тёплом войлоке; Nunito + JetBrains Mono
+   LAYOUT: слева миссия и живой редактор, справа сцена, советы беркута и экран вывода */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4e6,#141210);--card:light-dark(#fffdf8,#1f1b17);--ink:light-dark(#2a1d12,#f3ebe0);--mute:light-dark(#7a6a58,#b3a593);
+--line:light-dark(#ecdcc2,#3a3129);--red:#d7192b;--red2:light-dark(#fde5e2,#3d1715);--yel:#ffc21a;--yel2:light-dark(#fff3cf,#3b3012);
+--blue:#1f3b73;--blue2:light-dark(#e4ebf8,#1c2640);--ok:light-dark(#178a4c,#45c97f);--ok2:light-dark(#dff5e7,#133222);--bad:light-dark(#c6281e,#ff7a6e);
+--code:#1b1f2e;--code2:#252a3d;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:9px 14px;font-weight:800;background:var(--blue2);color:var(--ink);min-height:42px;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,filter .15s}
+button:hover:not(:disabled){filter:brightness(.95)}button:active:not(:disabled){transform:translateY(1px) scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.red{background:var(--red);color:#fff}.yel{background:var(--yel);color:#2a1d12}
+code{font-family:var(--mono);font-size:.9em;background:var(--yel2);border-radius:5px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--red);color:#fff;position:relative;z-index:5;box-shadow:0 3px 0 #a5101f}
+.logo{background:none;color:#fff;padding:0;font-size:20px;font-weight:900;gap:10px}
+.logo svg{width:36px;height:36px}
+.logo small{font-weight:700;color:#ffe08a;font-size:14px}
+header .sp{flex:1}
+#prog{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+#prog b{display:block;width:110px;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden}#prog b i{display:block;height:100%;background:var(--yel);transition:width .5s}
+#homeBtn{background:#ffffff26;color:#fff}
+@media(max-width:620px){.logo small,#prog span{display:none}#prog b{width:50px}header{padding:0 10px;gap:8px}.logo{font-size:16px;white-space:nowrap}#homeBtn{white-space:nowrap;padding:8px 10px}.logo svg{width:30px;height:30px}}
+/* ---------- главная ---------- */
+#home{height:calc(100dvh - 58px);overflow:auto}
+.hero-band{background:linear-gradient(#bfe3ff,#fdf0d5 75%);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;padding:clamp(20px,4vw,44px) max(5vw,16px) 0;gap:20px;color:#2a1d12}
+.hero-band .mt{position:absolute;inset:auto 0 0 0;height:60%;pointer-events:none}
+.hero-band .txt{position:relative;padding-bottom:clamp(24px,4vw,48px)}
+.hero-band h1{font-size:clamp(32px,5vw,54px);line-height:1.03;margin:0 0 12px;font-weight:900;text-wrap:balance}
+.hero-band h1 em{font-style:normal;color:var(--red)}
+.hero-band p{font-size:18px;max-width:52ch;margin:0 0 16px;font-weight:600}
+.hero-band .pics{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;height:clamp(220px,30vw,330px)}
+.hero-band .pics .hero{height:100%}
+.sayhi{position:absolute;left:4%;top:6%;background:#fff;border-radius:18px;padding:10px 14px;font-weight:800;box-shadow:0 6px 0 #0001;font-size:17px}
+.sayhi:after{content:'';position:absolute;right:22px;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.how{display:flex;gap:8px;flex-wrap:wrap}
+.how span{background:#fff;border-radius:30px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #0001}
+.chapters{max-width:1240px;margin:auto;padding:clamp(20px,3vw,36px) max(4vw,14px) 50px}
+.chap{margin-bottom:26px}
+.chap h2{margin:0 0 4px;font-size:24px;font-weight:900;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chap h2 span{font-size:14px;color:var(--mute);font-weight:700}
+.chap .met{color:var(--mute);margin:0 0 12px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{flex-direction:column;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;min-height:118px;gap:4px;box-shadow:0 4px 0 var(--line);position:relative}
+.tile:hover:not(:disabled){border-color:var(--red);transform:translateY(-2px)}
+.tile .ic{font-size:30px;line-height:1}.tile .nm{font-size:17px;font-weight:900}.tile .st{margin-top:auto;font-size:13.5px;color:var(--red)}
+.tile.done{border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}.tile.done .st{color:var(--ok)}
+.tile.helped{border-color:#e8890c;box-shadow:0 4px 0 #e8890c}.tile.helped .st{color:#c26f00}
+.teach .sum{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--ink);font-weight:700}.teach .sum b{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14px}.teach .sum b.g{border-color:var(--ok);color:var(--ok)}.teach .sum b.o{border-color:#e8890c;color:#c26f00}
+.tile .no{position:absolute;right:12px;top:10px;font:700 13px var(--mono);color:var(--mute)}
+.teach{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-weight:600;font-size:14px;border-top:2px dashed var(--line);padding-top:18px}
+.teach button{background:transparent;border:2px solid var(--line)}
+#clearBtn{border-color:var(--bad);color:var(--bad)}
+.pwf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-basis:100%}.pwf input{min-height:44px;border:2px solid var(--blue);border-radius:12px;padding:6px 12px;background:var(--card);width:220px}#pwMsg{color:var(--bad);font-weight:800}
+@media(max-width:760px){.hero-band{grid-template-columns:minmax(0,1fr)}.hero-band .pics{height:220px}}
+</style>
+<header><button class="logo" id="logoBtn" aria-label="Башкы бетке"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ffc21a"/><circle cx="20" cy="20" r="9" fill="none" stroke="#d7192b" stroke-width="2.5"/><path d="M13 13 Q20 22 27 13 M13 27 Q20 18 27 27 M11 20 H29" stroke="#d7192b" stroke-width="2.2" fill="none"/></svg>Python Бекжан менен <small>тирүү код</small></button><span class="sp"></span><div id="prog"><span id="progT"></span><b><i id="progB"></i></b></div><button id="niceUser" hidden></button><button id="homeBtn" hidden>☰ Миссиялар</button></header>
+<main id="home">
+  <section class="hero-band">
+    <svg class="mt" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220 L140 120 L230 170 L380 60 L520 180 L660 90 L800 170 L950 70 L1080 160 L1200 110 V300 H0Z" fill="#a9c3e3"/><path d="M380 60 L415 98 L395 92 L380 108 L364 92 L346 100Z M950 70 L985 106 L964 100 L950 114 L936 100 L918 106Z" fill="#fff"/><path d="M0 260 Q300 220 600 255 T1200 245 V300 H0Z" fill="#9fd07f"/></svg>
+    <div class="txt">
+      <h1><em>Бекжан</em> менен Python: сап жазасың — ал жанданат</h1>
+      <p>«Иштетүү» баскычы жок. Код терип жатканда Бекжан анын эмне кыларын дароо көрсөтөт. Жардамчы бүркүт кеңеш берет, түшүндүрөт жана сен терип жатканда каталарды кармайт.</p>
+      <div class="how"><span>💬 print — сүйлөйт</span><span>📦 өзгөрмө — сандык</span><span>❓ input — суроо</span><span>🔀 if — айрылыш</span><span>🔁 for — карусель</span></div>
+    </div>
+    <div class="pics"><div class="sayhi">Салам! Келчи, Python үйрөнөбүз!</div><div id="homeHero" style="height:100%;display:flex;align-items:flex-end"></div></div>
+  </section>
+  <div class="chapters" id="chapters"></div>
+</main>
+<style>
+#work{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;padding:12px}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r)}
+/* миссия */
+#mis{padding:12px 16px;flex:none;max-height:42%;overflow:auto}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mtop h2{margin:0;font-size:21px;font-weight:900;flex:1;line-height:1.15}
+.chip{font-size:12.5px;font-weight:800;border-radius:20px;padding:3px 10px;background:var(--yel2)}
+#mStory{margin:6px 0 8px;font-weight:600}
+.lesson{background:var(--blue2);border-radius:14px;padding:10px 14px;margin:0 0 10px;position:relative}
+.lesson b.t{display:block;font-weight:900;margin-bottom:4px}
+.lesson ul{margin:0;padding-left:20px}.lesson li{margin:3px 0}
+.lesson pre{user-select:none;-webkit-user-select:none;background:var(--code);color:#e6e9f2;border-radius:10px;padding:8px 12px;margin:8px 0 0;font:14px/1.6 var(--mono);white-space:pre;overflow:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.steps li{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border-radius:12px;font-weight:700;font-size:15px;border:2px solid transparent}
+.steps li i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900;background:var(--line);color:var(--mute)}
+.steps li.ok{color:var(--ok)}.steps li.ok i{background:var(--ok);color:#fff}
+.steps li.now{background:var(--yel2);border-color:var(--yel)}.steps li.now i{background:var(--yel);color:#2a1d12;animation:pulse 1.2s infinite}
+.steps li.later{opacity:.55}
+.steps li.ok.pop{animation:pop .5s}
+.mbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mbtn button{min-height:36px;padding:6px 12px;font-size:14px}
+/* редактор */
+.ed{flex:1;min-height:190px;background:var(--code);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden}
+.edbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--code2);color:#aab3cc;font:700 13px var(--mono)}
+.edbar .sp{flex:1}.live{display:flex;align-items:center;gap:6px;font-family:Nunito,sans-serif;font-weight:800;color:#7ee0a3}.live:before{content:'';width:9px;height:9px;border-radius:50%;background:#45d483;box-shadow:0 0 8px #45d483;animation:pulse 1.6s infinite}
+.live.wait{color:#ffd166}.live.wait:before{background:#ffd166;box-shadow:0 0 8px #ffd166}
+.live.err{color:#ff8a80}.live.err:before{background:#ff6b5e;box-shadow:0 0 8px #ff6b5e}
+.edbody{flex:1;display:flex;min-height:0;position:relative}
+#gut{width:40px;flex:none;overflow:hidden;position:relative;background:#161a27;border-right:1px solid #ffffff10}
+#gutIn{position:absolute;left:0;right:0;top:0;padding:12px 0}
+.gl{height:26px;text-align:right;padding-right:9px;font:13px/26px var(--mono);color:#5d6680}
+.gl.cur{color:var(--yel);font-weight:700}.gl.err{color:#ff8a80}
+.cw{flex:1;position:relative;min-width:0}
+#hl,#code{position:absolute;inset:0;margin:0;padding:12px 14px;font:16px/26px var(--mono);tab-size:4;white-space:pre;border:0}
+#hl{overflow:hidden;pointer-events:none;color:#e6e9f2}
+#hlIn{min-width:100%;width:max-content}
+#hlIn>div{height:26px;padding:0 14px;margin:0 -14px;transition:background .25s}
+#hlIn>div.cur{background:#ffc21a1c;box-shadow:inset 3px 0 #ffc21a}
+#hlIn>div.play{background:#45d48322;box-shadow:inset 3px 0 #45d483}
+#hlIn>div.err{background:#ff6b5e2a;box-shadow:inset 3px 0 #ff6b5e}
+#hlIn>div.typ{background:#ffd16614;box-shadow:inset 3px 0 #ffd166}
+#hlIn>div.dim{opacity:.45}
+#code{background:transparent;color:transparent;caret-color:var(--yel);resize:none;outline:none;overflow:auto;z-index:1}
+#code::selection{background:#5b9be066}#code::placeholder{color:#5d6680}
+.tk-k{color:#ff9e9e;font-weight:700}.tk-b{color:#8ec5ff}.tk-s{color:#b8e986}.tk-n{color:#ffc266}.tk-c{color:#7d869f;font-style:italic}.tk-o{color:#9be7ff}.tk-fb{color:#ffd166}
+.ann{display:inline-block;margin-left:22px;font:600 12.5px/20px var(--mono);border-radius:7px;padding:0 8px;vertical-align:2px;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-as{background:#ffc21a26;color:#ffd166}.a-pr{background:#45d48326;color:#8ff0b5}.a-in{background:#8ec5ff26;color:#b5d8ff}
+.a-y{background:#45d48333;color:#8ff0b5}.a-n{background:#ff6b5e33;color:#ffb3ab}.a-lp{background:#b18cff2e;color:#d2bcff}.a-er{background:#ff6b5e44;color:#ffd0cb}.a-no{color:#5d6680;font-weight:500}.a-ty{background:#ffd16622;color:#ffd166}
+/* быстрые клавиши */
+.keys{display:flex;gap:5px;overflow-x:auto;padding:2px 2px 4px;flex:none;scrollbar-width:thin}
+.keys button{flex:none;min-height:38px;padding:5px 11px;font:700 14px var(--mono);background:var(--card);border:2px solid var(--line);border-radius:10px}
+.keys button.kw{color:var(--red)}
+/* ответы на input */
+#ansCard{padding:9px 12px;flex:none}
+.ttl{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ttl small{font-weight:600;color:var(--mute)}
+#ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.af{display:flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.af.used{border-color:#8ec5ff}.af.need{border-color:var(--bad);animation:pulse 1s infinite}
+.af input{width:110px;border:0;background:var(--card);border-radius:8px;padding:6px 8px;font:600 15px var(--mono);color:var(--ink);min-height:34px}
+.af button{min-height:30px;padding:2px 8px;background:transparent}
+#addAns{min-height:36px;padding:4px 12px}
+/* сцена */
+#sceneCard{flex:1.5;min-height:300px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+#scene{flex:1;position:relative;overflow:hidden;min-height:0}
+#scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.tl{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:2px solid var(--line);background:var(--card);flex:none}
+.tl button{min-height:34px;padding:4px 10px;font-size:13.5px}
+#dots{flex:1;display:flex;gap:3px;align-items:center;overflow:hidden;flex-wrap:wrap;max-height:30px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer;flex:none;transition:.2s}
+#dots i.d{background:#e7b75a}#dots i.c{background:var(--red);transform:scale(1.4)}#dots i.e{background:var(--bad)}
+.tl label{font-size:13px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:4px}
+#spd{width:80px;accent-color:var(--red)}
+/* герой */
+#heroBox{position:absolute;left:1%;bottom:3%;height:60%;aspect-ratio:2/3;z-index:3;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+#heroBox.lean-l{transform:rotate(-7deg) translateX(-4%)}#heroBox.lean-r{transform:rotate(7deg) translateX(4%)}
+.hero{width:100%;height:100%;overflow:visible;display:block}
+.hero .head,.hero .armL,.hero .armR,.hero .torso,.hero .eyes,.hero .kalpak{transform-box:fill-box}
+.hero .armL,.hero .armR{transform-origin:50% 6%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.hero .head{transform-origin:50% 92%;transition:transform .3s;animation:breathe 3.2s ease-in-out infinite}
+.hero .torso{animation:breathe2 3.2s ease-in-out infinite}
+.hero .eyes{transform-origin:50% 50%;animation:blink 4.5s infinite}
+.hero .mouthO{opacity:0}
+.talk .hero .mouth{opacity:0}.talk .hero .mouthO{animation:talk .18s infinite alternate}.talk .hero .head{animation:nod .36s infinite alternate}
+.talk .hero .armR{transform:rotate(-40deg)}
+.give .hero .armR{transform:rotate(-125deg)}
+.think .hero .armL{transform:rotate(-155deg) translateY(-6%)}.think .hero .head{animation:none;transform:rotate(-7deg)}.think .hero .brows{transform:translateY(-3px)}
+.happy .hero .armL{transform:rotate(150deg)}.happy .hero .armR{transform:rotate(-150deg)}
+.wave .hero .armR{animation:wave .5s infinite alternate}
+.oops .hero .head{animation:shake .45s 2}.oops .hero .armL{transform:rotate(60deg)}.oops .hero .armR{transform:rotate(-60deg)}
+.jump{animation:hop .6s cubic-bezier(.3,.7,.4,1)}
+.dance{animation:dance .8s ease-in-out 3}
+@keyframes breathe{50%{transform:translateY(1.5%)}}@keyframes breathe2{50%{transform:scaleY(.985)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{to{opacity:1}}@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes hop{0%{transform:none}18%{transform:scale(1.06,.9)}50%{transform:translateY(-22%) scale(.96,1.06)}80%{transform:scale(1.05,.93)}100%{transform:none}}
+@keyframes dance{25%{transform:rotate(-8deg) translateY(-6%)}50%{transform:none}75%{transform:rotate(8deg) translateY(-6%)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes pulse{50%{opacity:.55}}
+/* пузырь */
+#bub{position:absolute;left:22%;top:3%;max-width:min(64%,460px);z-index:4;background:#fff;color:#2a1d12;border-radius:20px;padding:10px 16px;font-weight:800;font-size:clamp(14px,1.4vw,17px);box-shadow:0 6px 0 #0000001a;border:3px solid #2a1d12;transform-origin:0 100%}
+#bub:after{content:'';position:absolute;left:-16px;bottom:16px;border:10px solid transparent;border-right:14px solid #2a1d12}
+#bub:before{content:'';position:absolute;left:-10px;bottom:18px;border:8px solid transparent;border-right:11px solid #fff;z-index:1}
+#bub.in{animation:pop .4s both}
+#bub .lbl{display:block;font-size:12px;font-weight:800;color:#7a6a58;margin-bottom:2px}
+#bub .say{font-family:var(--mono);font-size:1.05em;white-space:pre-wrap;overflow-wrap:anywhere}
+#bub.ask{background:#fff3cf}#bub.ask:before{border-right-color:#fff3cf}
+#bub.chk{background:#fff8ec}#bub.chk:before{border-right-color:#fff8ec}
+#bub.lp{background:#efe7ff}#bub.lp:before{border-right-color:#efe7ff}
+#bub.bad{background:#ffe4e0}#bub.bad:before{border-right-color:#ffe4e0}
+#bub.okb{background:#dff5e7}#bub.okb:before{border-right-color:#dff5e7}
+#bub .cond{font-family:var(--mono);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bub .cond span{background:#fff;border:2px solid #e7d6b8;border-radius:8px;padding:0 6px}
+.stampY,.stampN{display:inline-block;border-radius:10px;padding:1px 10px;color:#fff;font-weight:900;animation:stamp .45s cubic-bezier(.3,1.6,.5,1) both}
+.stampY{background:#178a4c}.stampN{background:#c6281e}
+@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
+.answ{display:inline-block;margin-top:4px;background:#8ec5ff;color:#13294b;border-radius:10px;padding:1px 10px;font-family:var(--mono);animation:pop .4s both}
+/* сундуки */
+#boxes{position:absolute;right:2%;bottom:2%;width:74%;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:10px 8px;z-index:2}
+.box{width:clamp(56px,6.4vw,82px);display:flex;flex-direction:column;align-items:center;position:relative}
+.box .tag{background:var(--yel);color:#2a1d12;font:800 12.5px var(--mono);border-radius:8px 8px 0 0;padding:1px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #2a1d12;border-bottom:0}
+.box .chest{width:100%;border:2px solid #2a1d12;border-radius:10px;background:linear-gradient(#b0703a,#8a5426);padding:4px;position:relative;box-shadow:0 5px 0 #00000026}
+.box .chest:before{content:'';position:absolute;left:0;right:0;top:44%;height:5px;background:repeating-linear-gradient(90deg,#d7192b 0 8px,#ffc21a 8px 16px);opacity:.9}
+.box .val{position:relative;background:#fffdf6;border-radius:7px;font:800 clamp(12px,1.2vw,15px) var(--mono);text-align:center;padding:3px;min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #e7d6b8}
+.box .ty{font:700 10.5px var(--mono);margin-top:3px;border-radius:5px;padding:0 5px;color:#fff;border:0}
+.t-int{background:#2563eb}.t-str{background:#16a34a}.t-float{background:#7c3aed}.t-bool{background:#ea580c}.t-NoneType,.t-range{background:#64748b}
+.box.new{animation:pop .5s both}.box.bump .chest{animation:bump .5s}.box.hot .val{background:#fff3b0}
+@keyframes bump{30%{transform:scale(1.12,.88)}60%{transform:scale(.95,1.06)}}
+.token{position:absolute;z-index:6;background:#fffdf6;border:3px solid #2a1d12;border-radius:10px;padding:2px 9px;font:800 15px var(--mono);color:#2a1d12;pointer-events:none;box-shadow:0 6px 12px #0003;white-space:nowrap}
+/* карусель */
+#ring{position:absolute;left:0;bottom:0;width:22%;height:11%;border:4px dashed #b18cff;border-radius:50%;z-index:1;opacity:0;transition:opacity .3s}
+#ring.on{opacity:1;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lap{position:absolute;left:3%;top:5%;z-index:4;background:#7c3aed;color:#fff;border-radius:14px;padding:4px 12px;font-weight:900;font-size:15px;opacity:0;transition:.3s}
+#lap.on{opacity:1}
+/* советы */
+#help{padding:12px 14px;flex:none;display:flex;gap:12px;align-items:flex-start;max-height:36%;overflow:auto}
+#help .av{width:54px;height:54px;flex:none}
+#helpTxt{flex:1;display:grid;gap:7px;font-weight:600;font-size:15px}
+.hb{border-radius:12px;padding:7px 11px;background:var(--bg)}
+.hb b.h{display:block;font-size:12.5px;font-weight:900;color:var(--mute);margin-bottom:1px}
+.hb.e{background:var(--red2)}.hb.e b.h{color:var(--bad)}
+.hb.t{background:var(--yel2)}.hb.n{background:var(--blue2)}.hb.w{background:var(--ok2)}.hb.w b.h{color:var(--ok)}
+.hb .flow{font-family:var(--mono);font-size:14px}
+.hint{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hint pre{user-select:none;-webkit-user-select:none;margin:0;background:var(--code);color:#e6e9f2;border-radius:9px;padding:5px 10px;font:14px var(--mono);white-space:pre;overflow:auto;max-width:100%}
+.hint .warn{flex-basis:100%;font-size:12.5px;color:var(--mute);font-weight:700}.hint button{min-height:32px;padding:3px 10px;font-size:13.5px}
+/* вывод */
+#outCard{flex:.55;min-height:110px;background:var(--code);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden}
+#out{flex:1;margin:0;padding:8px 14px;overflow:auto;font:15px/1.6 var(--mono);color:#e6e9f2;white-space:pre-wrap;overflow-wrap:anywhere}
+#out .q{color:#8a93ad}#out .a{color:#8ec5ff}#out .new{background:#45d48330;border-radius:4px;animation:pop .35s}
+#out .ph{color:#5d6680;font-family:Nunito,sans-serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#2a1d12;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;z-index:40;opacity:0;transition:.3s;max-width:92vw;text-align:center;pointer-events:none;box-shadow:0 10px 30px #0005}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:30;animation:fall 1.7s ease-in forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+/* узкие экраны */
+@media(max-width:1000px){
+  body{overflow:auto}#home{height:auto;overflow:visible}
+  #work{height:auto;grid-template-columns:minmax(0,1fr)}
+  .col{display:contents}
+  #mis{order:1;max-height:none}#sceneCard{order:2;height:380px;flex:none}.ed{order:3;height:280px;flex:none}.keys{order:4}#help{order:5;max-height:none}#ansCard{order:6}#outCard{order:7;height:160px;flex:none}
+}
+@media(max-width:600px){#work{padding:8px;gap:8px}#sceneCard{height:360px}#bub{left:24%;max-width:74%;font-size:13px;padding:5px 10px}#boxes{width:76%}.box{width:54px}#hl,#code{font-size:15px}.mtop h2{font-size:19px}}
+</style>
+<main id="work" hidden>
+  <div class="col">
+    <section class="card" id="mis">
+      <div class="mtop"><h2 id="mTitle"></h2><span class="chip" id="mChap"></span></div>
+      <p id="mStory"></p>
+      <div class="lesson" id="lesson" hidden></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="mbtn"><button id="lessonBtn">📖 Тема кыскача</button><button id="resetCode">🧹 Кайра баштоо</button></div>
+    </section>
+    <div class="ed">
+      <div class="edbar">main.py<span class="sp"></span><span class="live" id="live">тирүү код</span></div>
+      <div class="edbody"><div id="gut"><div id="gutIn"></div></div><div class="cw"><pre id="hl" aria-hidden="true"><div id="hlIn"></div></pre><textarea id="code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python коду" placeholder="# Кодду ушул жерге жаз — Бекжан анын эмне кыларын дароо көрсөтөт"></textarea></div></div>
+    </div>
+    <div class="keys" id="keys" aria-label="Тез баскычтар"></div>
+    <section class="card" id="ansCard"><div class="ttl">❓ input() суроолоруна жооптор <small>алмаштыр да, эмне өзгөрөрүн кара</small></div><div id="ans"></div></section>
+  </div>
+  <div class="col">
+    <section class="card" id="sceneCard">
+      <div id="scene"></div>
+      <div class="tl"><button id="replay" title="Бүт программаны башынан көрсөтүү">▶ Башынан</button><div id="dots"></div><label title="Ылдамдык">🐢<input type="range" id="spd" min="0" max="4" value="2">🐇</label></div>
+    </section>
+    <section class="card" id="help" aria-live="polite"><div class="av" id="eagle"></div><div id="helpTxt"></div></section>
+    <section id="outCard"><div class="edbar">Чыгаруу экраны<span class="sp"></span><span id="outN" style="font-family:Nunito,sans-serif;font-weight:700"></span></div><pre id="out"></pre></section>
+  </div>
+</main>
+<style>
+#world{position:absolute;left:25%;right:2%;top:25%;bottom:24%;z-index:2;pointer-events:none}
+.wd{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;color:#2a1d12;font-family:Nunito,sans-serif}
+.wd .pop{animation:pop .45s both}
+.rep{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) scale(.5);background:#fff;border:2.5px solid #2a1d12;border-radius:12px;padding:2px 9px;font-weight:900;font-size:clamp(11px,1.2vw,14px);white-space:nowrap;opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1);z-index:3}
+.rep.on{opacity:1;transform:translateX(-50%)}.rep.no{background:#ffe4e0}
+.nod svg,.wave svg{animation:nodp .45s 3}
+@keyframes nodp{50%{transform:translateY(-6%) rotate(-3deg)}}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes drop{from{transform:translateY(-60px) scale(.6);opacity:0}}
+@keyframes fall2{from{transform:translateY(-170px);opacity:0}70%{transform:translateY(4px)}}
+@keyframes weave{from{transform:scale(0);opacity:0}}
+@keyframes runin{from{transform:translateX(320px)}}
+@keyframes bnc{to{transform:translateY(-5px)}}
+@keyframes flick{to{transform:scaleY(1.25) translateY(-1px)}}
+@keyframes snowf{to{transform:translateY(260px) rotate(200deg)}}
+/* гости */
+.w-guests{gap:6%;padding-bottom:2%}
+.w-guests .rep{white-space:normal;width:max-content;max-width:min(104px,24vw);text-align:center;line-height:1.15}.w-guests .gst:nth-child(3) .rep{bottom:calc(100% + 46px)}
+.toshok{position:absolute;left:3%;right:3%;bottom:0;height:16%;border-radius:12px;background:repeating-linear-gradient(90deg,#d7192b 0 22px,#b3202c 22px 26px,#ffc21a 26px 30px,#d7192b 30px 52px);border:3px solid #7a1018}
+.gst{height:86%;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.gst svg{flex:1;min-height:0;width:auto;max-width:120px}
+.gst>span,.w-gu .tag{font-size:12px;font-weight:800;background:#fffd;border-radius:8px;padding:0 6px}
+/* боорсоки */
+.w-bo{align-items:center}
+.cloth{width:92%;height:96%;border-radius:50%;background:radial-gradient(#fff8ea 60%,#fbe2bf);border:6px solid #d7192b;outline:3px dashed #ffc21a;outline-offset:-12px;display:flex;align-items:center;justify-content:center}
+.pile{display:flex;gap:3%;align-items:center;justify-content:center;width:84%;flex-wrap:wrap}
+.heap{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:70%}.heap.q{font:900 30px Nunito,sans-serif;color:#b8863b}
+.bs{width:clamp(12px,1.6vw,18px);aspect-ratio:1.25;border-radius:5px;background:linear-gradient(#f6c879,#c8862c);box-shadow:inset 0 -2px 0 #9c6420;display:block}
+.bs.drop{animation:drop .45s both}
+.plate{width:clamp(56px,10vw,92px);aspect-ratio:1;background:#fff;border:3px solid #cbd5e1;border-radius:50%;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;padding:8px;box-shadow:0 3px 0 #0001}
+.plate.extra{border:3px dashed #e8890c;background:#fff6e0}
+.cap{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#2a1d12;color:#ffc21a;font-weight:900;border-radius:12px;padding:2px 12px;font-size:14px;white-space:nowrap}
+/* табличка */
+.w-sign{justify-content:space-around}
+.wd .yurt{height:80%;width:auto;filter:drop-shadow(0 4px 0 #0002)}
+.board{align-self:center;background:linear-gradient(#2f4a3a,#1e3328);border:6px solid #8a5a2b;border-radius:10px;padding:8px 14px;min-width:46%;max-width:60%;color:#f1f5f2;box-shadow:0 6px 0 #0002}
+.board>b{display:block;text-align:center;letter-spacing:.08em;color:#ffc21a;font-size:13px}
+.brow{border-top:1px dashed #ffffff40;padding:4px 0}
+.chalk{font:700 clamp(13px,1.4vw,16px) var(--mono);display:block}
+.icons{display:flex;flex-wrap:wrap;gap:1px;font-size:13px}.man::before{content:'🧑'}.bowl::before{content:'🥛'}
+.brow.pop .chalk{animation:weave .5s both}
+/* ширдак */
+.w-sh{align-items:center}
+.felt{width:92%;height:96%;background:#1f3b73;border:8px solid #d7192b;outline:3px dashed #ffc21a;outline-offset:-14px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #0002}
+.rows{display:flex;flex-direction:column;gap:6px;align-items:center}
+.srow{display:flex;gap:3px}
+.srow i{width:clamp(10px,1.4vw,16px);aspect-ratio:1;display:block}
+.dia{background:#d7192b;transform:rotate(45deg) scale(.78);border:2px solid #ffc21a}
+.hl{border:3px solid #ffc21a;border-right:0;border-radius:50% 0 0 50%}.hr{border:3px solid #ffc21a;border-left:0;border-radius:0 50% 50% 0}
+.ch{color:#fff;font:12px var(--mono);text-align:center}
+.srow.pop i{animation:weave .35s both;animation-delay:var(--d)}
+/* яблоки */
+.w-bk{gap:10%}
+.tree{position:relative;width:26%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.crown{width:100%;aspect-ratio:1.1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6cc24a,#2f8a2f);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8%;padding:14%}
+.trunk{width:16%;height:30%;background:#7a4a22;border-radius:4px}
+.ap{width:clamp(12px,1.6vw,18px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#d7192b 60%);display:block;position:relative}
+.ap::after{content:'';position:absolute;left:45%;top:-3px;width:5px;height:5px;background:#3a8a2a;border-radius:0 60%}
+.ap.fall{animation:fall2 .7s both}
+.bsk{width:32%;height:50%;position:relative;border:4px solid #8a5426;border-top-width:7px;border-radius:6px 6px 40% 40%;background:repeating-linear-gradient(45deg,#d7a35e 0 6px,#c48c45 6px 12px)}
+.bsk .aps{position:absolute;left:6%;right:6%;bottom:100%;display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:center;margin-bottom:-14px}
+.w-bk .cnt{position:absolute;top:0;right:4%;background:#2a1d12;color:#ffc21a;border-radius:12px;padding:2px 12px;font:800 15px var(--mono)}
+/* знакомство */
+.w-gu .yurt{position:absolute;left:2%;bottom:0;height:86%}
+.girl{position:absolute;right:10%;bottom:0;height:92%;display:flex;flex-direction:column;align-items:center;transform:translateX(160%);opacity:0;transition:transform 1.1s cubic-bezier(.3,1.2,.5,1),opacity .5s}
+.girl.in{transform:none;opacity:1}.girl svg{flex:1;min-height:0;width:auto}
+.w-gu .tag{background:#ffc21a;border:2px solid #2a1d12;font-size:13px}
+/* торт */
+.w-ck{align-items:flex-end;gap:5%}
+.cake{display:flex;flex-direction:column;align-items:center;width:30%;transition:opacity .5s}
+.c2{opacity:.2}.c2.on{opacity:1}
+.cn{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:30px;max-width:92%;align-items:flex-end;padding-top:10px}
+.cn i{width:5px;height:20px;background:linear-gradient(#60a5fa,#2563eb);border-radius:2px;position:relative}
+.cn i::before{content:'';position:absolute;top:-10px;left:-2px;width:9px;height:10px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:#ffb020;transform-origin:bottom;animation:flick .35s infinite alternate}
+.cn i.hot{background:linear-gradient(#f472b6,#db2777)}.cn em{font:900 32px Nunito,sans-serif;font-style:normal;color:#d7192b}
+.tier{width:100%;height:clamp(40px,7vh,64px);background:linear-gradient(#fbcfe8 0 22%,#fff 22% 32%,#f9a8d4 32%);border-radius:12px 12px 6px 6px;border:3px solid #2a1d12}
+.cake b{font:900 clamp(18px,2.4vw,28px) var(--mono);margin-top:2px}.cake small{font-weight:800;color:#7a6a58}
+.arr{font-size:30px;color:#d7192b;align-self:center}
+.warn{position:absolute;top:0;left:0;right:0;text-align:center;color:#c6281e;font-weight:900;font-size:14px}
+/* базар */
+.w-bz{gap:3%}
+.stall{width:38%;height:94%;position:relative;display:flex;flex-direction:column}
+.awn{height:24%;background:repeating-linear-gradient(90deg,#d7192b 0 16px,#fff 16px 32px);border:3px solid #2a1d12;border-radius:10px 10px 0 0}
+.crate{flex:1;background:repeating-linear-gradient(0deg,#b07a42 0 10px,#9c6a37 10px 12px);border:3px solid #6b4423;border-top:0;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;justify-content:center;padding:8px}
+.ptag{position:absolute;top:30%;right:-14%;background:#fff;border:2.5px solid #2a1d12;border-radius:8px;padding:2px 8px;font-weight:800;transform:rotate(7deg);white-space:nowrap;font-size:13px}
+.bag{width:22%;height:56%;background:#e9d3a8;border:3px solid #8a5426;border-radius:12px 12px 26px 26px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6px}
+.bag .aps{display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:center}.bag .bc{font:800 13px var(--mono)}
+.till{width:26%;background:#14233f;color:#fff;border-radius:12px;padding:8px;text-align:center;opacity:.3;transition:.5s;align-self:center}
+.till.on{opacity:1}.till small{color:#a5b4cf;font-weight:700}.tv{font:800 clamp(16px,1.8vw,22px) var(--mono);color:#ffc21a;display:block}
+.till .coins i{width:13px;height:13px;border-radius:50%;background:radial-gradient(#ffe08a,#d99a00);display:inline-block;margin:1px;animation:drop .4s both}
+/* погода */
+.w-wt{gap:7%;align-items:flex-end}
+.fx{position:absolute;inset:-30% 0 0;overflow:hidden;pointer-events:none}
+.flk{position:absolute;top:0;color:#fff;font-style:normal;text-shadow:0 0 4px #60a5fa;animation:snowf linear infinite}
+.sun2{position:absolute;right:2%;top:0;width:46px;height:46px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 10px #fbbf2444,0 0 30px #f59e0b;animation:pop .6s}
+.thermo{height:94%;width:40px;display:flex;flex-direction:column;align-items:center;position:relative}
+.glass{flex:1;width:16px;background:#fff;border:3px solid #64748b;border-bottom:0;border-radius:9px 9px 0 0;position:relative;overflow:hidden}
+.glass i{position:absolute;left:2px;right:2px;bottom:0;background:#dc2626;transition:height 1s cubic-bezier(.3,1.2,.5,1)}
+.bulb{width:30px;height:30px;border-radius:50%;background:#dc2626;border:3px solid #64748b;margin-top:-3px}
+.thermo .tv{position:absolute;left:105%;top:20%;color:#2a1d12;background:#fff;border-radius:8px;padding:0 6px;font-size:18px}
+.kid{height:94%;position:relative;display:flex}.kid svg{height:100%;width:auto}
+.outfit{position:absolute;left:50%;top:48%;transform:translateX(-50%);font-size:clamp(26px,3.6vw,42px);white-space:nowrap}
+.w-wt .say{align-self:center;background:#fff;border:2.5px solid #2a1d12;border-radius:12px;padding:4px 10px;font-weight:900;max-width:36%}.w-wt .say:empty{display:none}
+/* дверь */
+.w-dr{justify-content:space-around;align-items:center}
+.by{position:relative;height:96%;aspect-ratio:120/92}.by .yurt{height:100%;width:100%}
+.dleaf,.lamp{position:absolute;left:39.2%;top:68.5%;width:21.7%;height:27.2%;border-radius:2px}
+.lamp{background:radial-gradient(#fff3c2,#ffb020);opacity:0;transition:.6s;z-index:1}
+.dleaf{background:#d7192b;border:2px solid #ffc21a;transform-origin:left;transition:transform .9s cubic-bezier(.3,1.3,.5,1),background .3s;z-index:2}
+.open .dleaf{transform:perspective(160px) rotateY(-78deg)}.open .lamp{opacity:1;box-shadow:0 0 30px 8px #ffc21a}
+.bad .dleaf{background:#5b0f14}.shake{animation:shk .5s}
+.pw{background:#fff;border:3px solid #2a1d12;border-radius:12px;padding:6px 14px;text-align:center}.pw small{display:block;font-weight:800;color:#7a6a58}.pw b{font:800 18px var(--mono)}
+.w-dr .msg{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-weight:900;font-size:20px;white-space:nowrap}
+/* пары */
+.w-pr{flex-direction:column;align-items:center;justify-content:flex-end}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-end}
+.pair{display:flex;padding:3px 4px;border-radius:12px;border:3px solid transparent;transition:.4s}
+.pair:not(.one){background:#ffffffaa;border:3px dashed #16a34a;animation:pop .45s both}
+.pair.solo{border-color:#d7192b;background:#ffe4e0cc;animation:shk .6s}
+.pair svg{width:clamp(38px,5.5vw,62px);height:auto}
+.w-pr .res{position:absolute;top:0;font-weight:900;font-size:18px;background:#fffd;border-radius:12px;padding:0 10px}.res.ok{color:#178a4c}.res.no{color:#c6281e}
+/* оценка */
+.w-gr{align-items:center;gap:6%}
+.paper{width:56%;background:#fff;border-radius:12px;box-shadow:0 6px 0 #0001;padding:12px 16px 26px;transform:rotate(-1.5deg);border:2px solid #e2d6bd}
+.paper small{font-weight:800;color:#7a6a58}.paper .pv{display:block;font:900 clamp(26px,3vw,36px) var(--mono)}
+.bar{height:18px;background:#eee;border-radius:9px;position:relative;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f97316,#facc15,#22c55e);transition:width 1.1s cubic-bezier(.3,1.2,.5,1)}
+.bar em{position:absolute;top:22px;transform:translateX(-50%);font:700 12px var(--mono);font-style:normal}.bar em::before{content:'';position:absolute;left:50%;top:-24px;height:22px;border-left:2px dashed #333}
+.medal{width:30%;text-align:center;opacity:0;transform:scale(.4) rotate(-20deg);transition:.55s cubic-bezier(.3,1.6,.5,1)}.medal.on{opacity:1;transform:none}
+.medal span{font-size:clamp(40px,5vw,60px);display:block}.medal b{font-weight:900}
+/* скачки */
+.w-rc{flex-direction:column;align-items:stretch}
+.track{position:relative;flex:1;background:linear-gradient(#cfa56b,#b8894f);border-radius:12px;border:3px solid #7a5426;display:flex;flex-direction:column;padding:2px 44px 2px 6px;overflow:hidden}
+.lane{position:relative;flex:1;border-bottom:2px dashed #ffffff70}.lane:last-child{border:0}
+.lane .nm{position:absolute;left:2px;top:1px;font:800 11px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000a;z-index:2}
+.hz{position:absolute;bottom:0;left:0;width:clamp(46px,6vw,66px);transition:left 1s cubic-bezier(.45,0,.3,1)}
+.hz svg{width:100%;height:auto;display:block;overflow:visible}
+.lg{transform-box:fill-box;transform-origin:50% 0}
+.run .l1,.run .l3{animation:gal .16s infinite alternate}.run .l2,.run .l4{animation:gal .16s infinite alternate-reverse}
+.run svg{animation:bnc .16s infinite alternate}
+@keyframes gal{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}
+.fin{position:absolute;right:0;top:0;bottom:0;width:36px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/14px 14px;display:flex;align-items:center;justify-content:center}
+.fin b{writing-mode:vertical-rl;background:#d7192b;color:#fff;font-size:11px;padding:4px 1px;border-radius:4px}
+.cup{position:absolute;top:-30px;right:40px;font-weight:900;font-size:17px;background:#ffc21a;border:2.5px solid #2a1d12;border-radius:12px;padding:1px 10px;opacity:0;transform:scale(.3);transition:.5s cubic-bezier(.3,1.6,.5,1)}.cup.on{opacity:1;transform:none}
+/* табун */
+.w-hd{align-items:flex-end}
+.fence{position:absolute;left:0;right:0;bottom:4%;height:34%;background:linear-gradient(transparent 22%,#8a5a2b 22% 32%,transparent 32% 62%,#8a5a2b 62% 72%,transparent 72%),repeating-linear-gradient(90deg,#6b4423 0 8px,transparent 8px 60px)}
+.slots{position:relative;z-index:1;display:flex;gap:6px;align-items:flex-end;justify-content:center;flex-wrap:wrap;padding-bottom:2%}
+.hslot{display:flex;flex-direction:column;align-items:center}.hslot svg{width:clamp(46px,7vw,82px);height:auto}
+.hslot b{background:#ffc21a;border-radius:20px;padding:0 10px;font:800 15px var(--mono);border:2px solid #2a1d12;margin-top:-4px}
+.hslot.pop{animation:runin .9s cubic-bezier(.3,.9,.4,1) both}.hslot.pop .l1,.hslot.pop .l3{animation:gal .16s 5 alternate}.hslot.pop .l2,.hslot.pop .l4{animation:gal .16s 5 alternate-reverse}
+.w-hd .tot{position:absolute;top:0;left:50%;transform:translateX(-50%) scale(.5);opacity:0;background:#2a1d12;color:#ffc21a;border-radius:12px;padding:2px 12px;font-weight:900;white-space:nowrap;transition:.45s cubic-bezier(.3,1.6,.5,1)}.w-hd .tot.on{opacity:1;transform:translateX(-50%)}
+/* копилка */
+.w-pg{align-items:center;justify-content:space-around;gap:2%}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:28%}
+.days i{font:800 11px Nunito,sans-serif;font-style:normal;background:#fff;border:2px solid #e2d6bd;border-radius:8px;text-align:center;padding:4px 0;transition:.3s}
+.days i.d{background:#22c55e;color:#fff;border-color:#16a34a}.days i.c{background:#ffc21a;border-color:#2a1d12;transform:scale(1.12)}
+.jar{width:22%;height:94%;position:relative;background:#c97b4a;border-radius:36% 36% 26% 26%/26% 26% 18% 18%;border:4px solid #8a4a22;overflow:hidden;box-shadow:inset -10px 0 0 #0001}
+.jar .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffe08a,#e3a400);transition:height 1s}
+.jar .coins{position:absolute;left:8%;right:8%;bottom:4px;display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:center}
+.jar .coins i{width:15px;height:15px;border-radius:50%;background:radial-gradient(#fff3b0,#d99a00);border:1px solid #a06e00}
+.jar .mv{position:absolute;top:8%;left:50%;transform:translateX(-50%);background:#fff;border-radius:10px;padding:0 8px;font:800 14px var(--mono);white-space:nowrap;z-index:1}
+.bike{width:32%;text-align:center;opacity:.55;transition:.4s}.bike span{font-size:clamp(34px,4.6vw,54px);display:block;filter:grayscale(1);transition:.5s}
+.bike.on{opacity:1}.bike.on span{filter:none;animation:nodp .5s 3}
+.bike small{font-weight:800;font-size:12px}.gbar{height:10px;background:#fff;border:2px solid #e2d6bd;border-radius:6px;overflow:hidden;margin-top:3px}.gbar i{display:block;height:100%;background:#22c55e;transition:width 1s}
+.bike .ok{color:#178a4c;font-weight:900}
+/* чётные юрты */
+.w-yu{flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.w-yu>small{background:#fffd;border-radius:10px;padding:0 10px;font-weight:800}
+.w-yu .row{display:flex;gap:3px;width:100%;justify-content:center;align-items:flex-end}
+.yt{flex:1;max-width:66px;display:flex;flex-direction:column;align-items:center;position:relative;transition:transform .3s,opacity .3s}
+.yt svg{width:100%;height:auto}.yt b{font:800 13px var(--mono)}
+.ptr{color:#d7192b;opacity:0;font-size:14px;line-height:1}.yt.cur .ptr{opacity:1;animation:bnc .4s infinite alternate}.yt.cur{transform:translateY(-6px)}
+.yt .kcup{position:absolute;top:38%;font-size:16px;font-style:normal;opacity:0;transform:scale(.3);transition:.4s cubic-bezier(.3,1.6,.5,1)}
+.yt.got .kcup{opacity:1;transform:none}.yt.got svg{filter:drop-shadow(0 0 6px #ffc21a)}.yt.skip{opacity:.35}
+/* таблица */
+.w-tb{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;overflow:hidden}
+.w-tb>small{font-weight:900;background:#fffd;border-radius:10px;padding:0 10px;align-self:flex-start}
+.grid{display:flex;flex-direction:column;gap:3px}
+.trow{display:flex;align-items:center;gap:8px}
+.eq{font:800 13px var(--mono);min-width:118px;background:#fff;border-radius:8px;padding:1px 8px;border:2px solid #e2d6bd;white-space:nowrap}
+.trow.bad .eq{border-color:#d7192b;background:#ffe4e0}
+.dots{display:flex;flex-wrap:wrap;gap:3px}.grp{display:flex;gap:2px;padding:2px;border:1.5px solid #e7b75a;border-radius:6px;background:#fffb}
+.grp i{width:8px;height:8px;border-radius:50%;background:#d7192b}
+.trow.pop .grp{animation:weave .4s both}
+@media(max-width:600px){#world{left:22%;top:27%;bottom:25%}.w-guests .gst:nth-child(3) .rep{bottom:calc(100% + 24px)}.rep{font-size:10.5px;padding:1px 6px}}
+</style>
+<script type="text/plain" id="nice-engine">// ============ Мини-интерпретатор Python (подмножество) ============
+class PyErr extends Error{constructor(kind,msg,line,hint){super(msg);this.kind=kind;this.line=line;this.hint=hint||''}}
+class F{constructor(v){this.v=v}}
+class Range{constructor(a,b,s){this.a=a;this.b=b;this.s=s}
+  get len(){return Math.max(0,Math.ceil((this.b-this.a)/this.s))}}
+const KW=new Set(['if','elif','else','for','in','while','break','continue','pass','and','or','not','True','False','None','is','def','return','import','from','class','lambda'])
+const OPS=['//=','**=','==','!=','<=','>=','+=','-=','*=','/=','%=','//','**','+','-','*','/','%','<','>','=','(',')','[',']',',',':','.','{','}']
+const BUILTINS=['print','input','int','float','str','len','abs','round','min','max','range','type','bool']
+const STRM=['upper','lower','strip','lstrip','rstrip','title','capitalize','replace','startswith','endswith','isdigit','isalpha','isalnum','isupper','islower','count','find','zfill']
+
+function tokenize(src,line){
+  const t=[];let i=0,m
+  while(i<src.length){
+    const c=src[i]
+    if(c===' '||c==='\t'){i++;continue}
+    if(c==='#')break
+    const isF=(c==='f'||c==='F')&&(src[i+1]==='"'||src[i+1]==="'")
+    if(isF||c==='"'||c==="'"){
+      if(isF)i++
+      const q=src[i];let j=i+1,s=''
+      while(j<src.length&&src[j]!==q){
+        if(src[j]==='\\'&&j+1<src.length){const n=src[j+1];s+=n==='n'?'\n':n==='t'?'\t':n;j+=2;continue}
+        s+=src[j++]}
+      if(j>=src.length)throw new PyErr('SyntaxError','Текст жабылган жок: '+q+' тырмакчасы жетишпейт',line,'Текст бирдей тырмакчалар менен башталып, бүтүшү керек: "мындай" же \'мындай\'.')
+      t.push(isF?{k:'fstr',parts:fparts(s,line)}:{k:'str',v:s});i=j+1;continue}
+    if(m=/^(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?/.exec(src.slice(i))){
+      const x=m[0];t.push({k:'num',v:/[.eE]/.test(x)?new F(parseFloat(x)):parseInt(x,10)});i+=x.length
+      if(/^[\p{L}_]/u.test(src[i]||''))throw new PyErr('SyntaxError','Ат цифра менен башталбайт: '+x+src.slice(i).match(/^[\p{L}\p{N}_]*/u)[0],line,'Өзгөрмөнү box1 деп атоого болот, бирок 1box деп болбойт.')
+      continue}
+    if(m=/^[\p{L}_][\p{L}\p{N}_]*/u.exec(src.slice(i))){t.push({k:'name',v:m[0]});i+=m[0].length;continue}
+    const op=OPS.find(o=>src.startsWith(o,i))
+    if(op){t.push({k:'op',v:op});i+=op.length;continue}
+    if('«»“”„'.includes(c))throw new PyErr('SyntaxError','Мындай '+c+' тырмакчаны Python түшүнбөйт',line,'Жөнөкөй " же \' тырмакчаларын колдон.')
+    throw new PyErr('SyntaxError','Түшүнүксүз белги «'+c+'»',line)
+  }
+  return t
+}
+function fparts(s,line){
+  const parts=[];let buf='',i=0
+  while(i<s.length){
+    if(s[i]==='{'&&s[i+1]==='{'){buf+='{';i+=2;continue}
+    if(s[i]==='}'&&s[i+1]==='}'){buf+='}';i+=2;continue}
+    if(s[i]==='{'){
+      if(buf)parts.push(buf);buf=''
+      let j=i+1,depth=0,q=null,colon=-1
+      for(;j<s.length;j++){const c=s[j]
+        if(q){if(c===q)q=null;continue}
+        if(c==='"'||c==="'"){q=c;continue}
+        if('([{'.includes(c))depth++
+        else if(')]'.includes(c))depth--
+        else if(c==='}'){if(depth===0)break;depth--}
+        else if(c===':'&&depth===0&&colon<0)colon=j}
+      if(j>=s.length)throw new PyErr('SyntaxError','f-сапта { кашаасы жабылган жок',line)
+      const inner=s.slice(i+1,colon<0?j:colon),spec=colon<0?'':s.slice(colon+1,j)
+      if(!inner.trim())throw new PyErr('SyntaxError','f-сапта {} кашаалары бош',line,'{} ичинде өзгөрмө же туюнтма болушу керек: {price}.')
+      parts.push({e:parseExpr(tokenize(inner,line),line),spec,src:inner.trim()})
+      i=j+1;continue}
+    if(s[i]==='}')throw new PyErr('SyntaxError','f-сапта ашыкча } кашаа',line)
+    buf+=s[i++]}
+  if(buf)parts.push(buf)
+  return parts
+}
+function parseExpr(toks,line){
+  let i=0
+  const peek=()=>toks[i],isOp=v=>toks[i]&&toks[i].k==='op'&&toks[i].v===v,isKw=v=>toks[i]&&toks[i].k==='name'&&toks[i].v===v
+  const E=(msg,hint)=>new PyErr('SyntaxError',msg,line,hint)
+  function expect(v){if(!isOp(v))throw E(toks[i]?'«'+v+'» күтүлгөн, бирок «'+(toks[i].v??'текст')+'» турат':'Аягында «'+v+'» жетишпейт',v===')'?'Кашааларды санап көр: ар бир ( жабылышы керек ).':'');i++}
+  function or(){let l=and();while(isKw('or')){i++;l={t:'or',l,r:and()}}return l}
+  function and(){let l=not();while(isKw('and')){i++;l={t:'and',l,r:not()}}return l}
+  function not(){if(isKw('not')){i++;return{t:'not',e:not()}}return cmp()}
+  function cmp(){const es=[add()],ops=[]
+    for(;;){const tk=peek();if(!tk)break;let op=null
+      if(tk.k==='op'&&['==','!=','<','>','<=','>='].includes(tk.v)){op=tk.v;i++}
+      else if(isKw('in')){op='in';i++}
+      else if(isKw('not')&&toks[i+1]&&toks[i+1].v==='in'){op='not in';i+=2}
+      else if(tk.k==='op'&&tk.v==='=')throw E('Бул жерде ыйгаруу = эмес, салыштыруу == керек','Шартта мындай жаз: if x == 5:')
+      else break
+      ops.push(op);es.push(add())}
+    return ops.length?{t:'cmp',ops,es}:es[0]}
+  function add(){let l=mul();while(isOp('+')||isOp('-')){const op=toks[i++].v;l={t:'bin',op,l,r:mul()}}return l}
+  function mul(){let l=un();while(isOp('*')||isOp('/')||isOp('//')||isOp('%')){const op=toks[i++].v;l={t:'bin',op,l,r:un()}}return l}
+  function un(){if(isOp('-')||isOp('+')){const op=toks[i++].v;return{t:'un',op,e:un()}}return pow()}
+  function pow(){const b=post();if(isOp('**')){i++;return{t:'bin',op:'**',l:b,r:un()}}return b}
+  function args(){const a=[],kw={};if(isOp(')')){i++;return{a,kw}}
+    for(;;){
+      if(peek()&&peek().k==='name'&&toks[i+1]&&toks[i+1].k==='op'&&toks[i+1].v==='='){const n=toks[i].v;i+=2;kw[n]=or()}
+      else a.push(or())
+      if(isOp(',')){i++;if(isOp(')')){i++;break}continue}
+      expect(')');break}
+    return{a,kw}}
+  function post(){let e=atom()
+    for(;;){
+      if(isOp('(')){
+        if(e.t!=='name'&&e.t!=='attr')throw E('Муну функция катары чакырууга болбойт','Балким, белги түшүп калгандыр: 2(x+1) эмес, 2*(x+1).')
+        i++;const{a,kw}=args()
+        e=e.t==='name'?{t:'call',f:e.id,args:a,kw}:{t:'meth',o:e.o,name:e.name,args:a};continue}
+      if(isOp('.')){i++;const n=toks[i++];if(!n||n.k!=='name')throw E('Чекиттен кийин методдун аты керек');e={t:'attr',o:e,name:n.v};continue}
+      if(isOp('[')){i++;let a=null,b=null,sl=false
+        if(!isOp(':'))a=or()
+        if(isOp(':')){sl=true;i++;if(!isOp(']'))b=or()}
+        expect(']');e=sl?{t:'slice',o:e,a,b}:{t:'idx',o:e,i:a};continue}
+      break}
+    if(e.t==='attr')throw E('.'+e.name+' дегенден кийин кашаа керек: .'+e.name+'()')
+    return e}
+  function atom(){const tk=toks[i++]
+    if(!tk)throw E('Туюнтма үзүлүп калды: саптын аягында бир нерсе жетишпейт')
+    if(tk.k==='num')return{t:'const',v:tk.v}
+    if(tk.k==='str'){let v=tk.v;while(toks[i]&&toks[i].k==='str')v+=toks[i++].v;return{t:'const',v}}
+    if(tk.k==='fstr')return{t:'fstr',parts:tk.parts}
+    if(tk.k==='name'){
+      if(tk.v==='True')return{t:'const',v:true}
+      if(tk.v==='False')return{t:'const',v:false}
+      if(tk.v==='None')return{t:'const',v:null}
+      if(KW.has(tk.v))throw E('«'+tk.v+'» деген сөз бул жерге туура келбейт')
+      return{t:'name',id:tk.v}}
+    if(tk.v==='('){const e=or();expect(')');return e}
+    if(tk.v==='=')throw E('= белгиси туура эмес жерде турат')
+    throw E('Күтүлбөгөн белги «'+tk.v+'»')}
+  const e=or()
+  if(i<toks.length){
+    const tk=toks[i]
+    if(e.t==='name'&&e.id==='print')throw E('print сөзүнөн кийин кашаа керек: print(...)')
+    if(tk.k==='str'||tk.k==='fstr'||tk.k==='name'||tk.k==='num')throw E('Маанилердин ортосунда үтүр же амал белгиси жетишпейт','print ичинде маанилер үтүр менен бөлүнөт: print("Баары:", total)')
+    throw E('Ашыкча белги «'+tk.v+'»')}
+  return e
+}
+function parseProgram(src){
+  const rows=[]
+  src.replace(/\r/g,'').split('\n').forEach((raw,k)=>{
+    const ex=raw.replace(/\t/g,'    '),body=ex.trim()
+    if(!body||body.startsWith('#'))return
+    rows.push({n:k+1,ind:ex.match(/^ */)[0].length,toks:tokenize(body,k+1)})})
+  let k=0
+  function block(ind){const out=[]
+    while(k<rows.length){const r=rows[k]
+      if(r.ind<ind)break
+      if(r.ind>ind)throw new PyErr('IndentationError','Ашыкча шегиниш',r.n,'Шегиниш if, elif, else, for, while ичинде гана керек.')
+      k++;const s=stmt(r,ind)
+      if(s.t==='elif'||s.t==='else'){
+        const p=out[out.length-1]
+        if(!p||p.t!=='if'||p.els)throw new PyErr('SyntaxError',s.t+' алдында if жок',r.n,s.t+' алдында ушундай эле шегиниш менен if болушу керек.')
+        if(s.t==='elif')p.br.push({n:s.n,cond:s.cond,body:s.body});else p.els={n:s.n,body:s.body}
+      }else out.push(s)}
+    return out}
+  function stmt(r,ind){
+    const T=r.toks,kw=T[0].k==='name'?T[0].v:null
+    if(['if','elif','else','for','while'].includes(kw)){
+      let d=0,ci=-1
+      for(let j=0;j<T.length;j++){const t=T[j];if(t.k!=='op')continue
+        if('([{'.includes(t.v))d++;else if(')]}'.includes(t.v))d--;else if(t.v===':'&&d===0){ci=j;break}}
+      if(ci<0)throw new PyErr('SyntaxError',kw+' бар саптын аягында кош чекит : керек',r.n,'Мисал: '+(kw==='else'?'else:':kw==='for'?'for i in range(5):':kw+' x > 0:'))
+      const head=T.slice(1,ci),tail=T.slice(ci+1)
+      let body
+      if(tail.length)body=[simple({n:r.n,toks:tail})]
+      else{if(k>=rows.length||rows[k].ind<=ind)throw new PyErr('IndentationError','Кош чекиттен кийин шегиниш менен блок керек',r.n,'Кийинки саптарды 4 боштукка жылдыр (Tab баскычы).');body=block(rows[k].ind)}
+      if(kw==='else'){if(head.length)throw new PyErr('SyntaxError','else дегенден кийин шарт жазылбайт',r.n,'Шарт керек болсо, elif колдон.');return{t:'else',n:r.n,body}}
+      if(!head.length)throw new PyErr('SyntaxError',kw+' дегенден кийин шарт керек',r.n)
+      if(kw==='if')return{t:'if',n:r.n,br:[{n:r.n,cond:parseExpr(head,r.n),body}],els:null}
+      if(kw==='elif')return{t:'elif',n:r.n,cond:parseExpr(head,r.n),body}
+      if(kw==='while')return{t:'while',n:r.n,cond:parseExpr(head,r.n),body}
+      if(head[0].k!=='name'||!head[1]||head[1].v!=='in')throw new PyErr('SyntaxError','for цикли мындай жазылат: for ат in range(...):',r.n)
+      return{t:'for',n:r.n,v:head[0].v,it:parseExpr(head.slice(2),r.n),body}}
+    return simple(r)}
+  function simple(r){
+    const T=r.toks,n=r.n
+    if(T.length===1&&T[0].k==='name'&&['pass','break','continue'].includes(T[0].v))return{t:T[0].v,n}
+    const ai=T.findIndex(t=>t.k==='op'&&['=','+=','-=','*=','/=','//=','%=','**='].includes(t.v))
+    if(ai>=0){
+      if(ai!==1||T[0].k!=='name')throw new PyErr('SyntaxError',T.some(t=>t.v===',')&&ai>1?'Бир эле учурда бир нече өзгөрмөгө ыйгаруу бул жерде иштебейт':T[ai].v+' белгисинин сол жагында бир өзгөрмөнүн аты болушу керек',n,'Мисал: total = price * count')
+      if(KW.has(T[0].v)||BUILTINS.includes(T[0].v))throw new PyErr('SyntaxError','«'+T[0].v+'» — кызматчы сөз, өзгөрмөнү мындай атоого болбойт',n)
+      if(T.length===2)throw new PyErr('SyntaxError',T[1].v+' белгисинен кийин маани керек',n)
+      return{t:'assign',n,name:T[0].v,op:T[1].v,e:parseExpr(T.slice(2),n)}}
+    return{t:'expr',n,e:parseExpr(T,n)}}
+  if(rows.length&&rows[0].ind>0)throw new PyErr('IndentationError','Биринчи сапта шегиниш болбошу керек',rows[0].n)
+  const prog=block(0)
+  if(k<rows.length)throw new PyErr('IndentationError','Шегиниш эч бир блокко дал келбейт',rows[k].n,'Бир блоктун ичиндеги шегиништер бирдей болушу керек (адатта 4 боштук).')
+  return prog
+}
+// ---------- значения ----------
+const isNum=x=>typeof x==='number'||typeof x==='boolean'||x instanceof F
+const nv=x=>x instanceof F?x.v:+x
+function tname(x){return typeof x==='string'?'str':typeof x==='boolean'?'bool':typeof x==='number'?'int':x instanceof F?'float':x===null?'NoneType':x instanceof Range?'range':'?'}
+function frepr(v){
+  if(Number.isNaN(v))return'nan';if(!Number.isFinite(v))return v>0?'inf':'-inf'
+  const a=Math.abs(v)
+  if(Number.isInteger(v)&&a<1e16)return(Object.is(v,-0)?'-':'')+a.toFixed(1).replace(/^/,v<0?'-':'')
+  if(a>=1e16||(a<1e-4&&v!==0))return v.toExponential().replace(/e([+-])(\d)$/,'e$10$2')
+  return String(v)}
+function pstr(x){
+  if(typeof x==='string')return x
+  if(typeof x==='boolean')return x?'True':'False'
+  if(x===null||x===undefined)return'None'
+  if(x instanceof F)return frepr(x.v)
+  if(x instanceof Range)return'range('+x.a+', '+x.b+(x.s!==1?', '+x.s:'')+')'
+  return String(x)}
+function repr(x){if(typeof x==='string')return x.includes("'")&&!x.includes('"')?'"'+x+'"':"'"+x.replace(/'/g,"\\'").replace(/\n/g,'\\n')+"'";return pstr(x)}
+function truthy(x){if(x===null)return false;if(x instanceof F)return x.v!==0;if(typeof x==='string')return x.length>0;if(x instanceof Range)return x.len>0;return!!x}
+const OPN={'+':'+','-':'−','*':'×','/':'/','//':'//','%':'%','**':'**'}
+function binop(op,a,b,ln){
+  if(op==='+'&&typeof a==='string'&&typeof b==='string')return a+b
+  if(op==='*'&&(typeof a==='string'||typeof b==='string')){
+    const[s,n]=typeof a==='string'?[a,b]:[b,a]
+    if(typeof n==='number'||typeof n==='boolean')return n>0?s.repeat(+n):''
+    throw new PyErr('TypeError','Текстти '+tname(n)+' маанисине эмес, бүтүн санга гана көбөйтүүгө болот',ln)}
+  if(!isNum(a)||!isNum(b)){
+    const ta=tname(a),tb=tname(b)
+    if(op==='+')throw new PyErr('TypeError',ta+' менен '+tb+' кошулбайт',ln,(ta==='str'||tb==='str')?'Сан менен текст кошулбайт. Сан алуу үчүн int(...), текст алуу үчүн str(...) колдон же print ичинде үтүр кой.':'')
+    throw new PyErr('TypeError',op+' амалы '+(ta==='str'||tb==='str'?'текст (str)':ta+' жана '+tb)+' менен иштебейт',ln,'Балким, int(input()) унутулгандыр: input() дайыма текст берет.')}
+  const x=nv(a),y=nv(b),fl=a instanceof F||b instanceof F
+  if((op==='/'||op==='//'||op==='%')&&y===0)throw new PyErr('ZeroDivisionError','Нөлгө бөлүү',ln,'Бөлүүдөн мурун бөлүүчүнү текшер: if n != 0:')
+  let r
+  switch(op){
+    case'+':r=x+y;break;case'-':r=x-y;break;case'*':r=x*y;break
+    case'/':return new F(x/y)
+    case'//':r=Math.floor(x/y);break
+    case'%':r=x-y*Math.floor(x/y);break
+    case'**':if(!fl&&y<0)return new F(Math.pow(x,y));r=Math.pow(x,y);break}
+  return fl?new F(r):r}
+function peq(a,b){if(isNum(a)&&isNum(b))return nv(a)===nv(b);return a===b}
+function compare(op,a,b,ln){
+  if(op==='==')return peq(a,b);if(op==='!=')return!peq(a,b)
+  if(op==='in'||op==='not in'){
+    if(typeof b!=='string')throw new PyErr('TypeError','in оператору бул жерде текст менен гана иштейт',ln)
+    if(typeof a!=='string')throw new PyErr('TypeError','in сол жагында '+tname(a)+' эмес, текст болушу керек',ln)
+    return op==='in'?b.includes(a):!b.includes(a)}
+  const ok=(isNum(a)&&isNum(b))||(typeof a==='string'&&typeof b==='string')
+  if(!ok)throw new PyErr('TypeError',tname(a)+' менен '+tname(b)+' маанилерин '+op+' белгиси менен салыштырууга болбойт',ln,tname(a)==='str'||tname(b)==='str'?'Сыягы, input() берген маани текст бойдон калды. Мындай ора: int(input()).':'')
+  const x=isNum(a)?nv(a):a,y=isNum(b)?nv(b):b
+  return op==='<'?x<y:op==='>'?x>y:op==='<='?x<=y:x>=y}
+function fmt(v,spec,ln){
+  if(!spec)return pstr(v)
+  const m=/^(?:([^<>^])?([<>^]))?(0)?(\d+)?(,)?(?:\.(\d+))?([dfs%])?$/.exec(spec)
+  if(!m)throw new PyErr('ValueError','Түшүнүксүз формат «:'+spec+'»',ln,'Мисалдар: {x:.2f}  {n:02d}  {s:>10}')
+  let[,fill,align,zero,width,comma,prec,type]=m,s
+  if(type==='d'){if(!(typeof v==='number'||typeof v==='boolean'))throw new PyErr('ValueError',':d форматы бүтүн сандар үчүн гана, ал эми бул жерде '+tname(v),ln,'Бөлчөк сандар үчүн :.0f же int(x) колдон.');s=String(+v)}
+  else if(type==='f'||type==='%'||(prec!==undefined&&isNum(v))){if(!isNum(v))throw new PyErr('ValueError',':'+spec+' форматы сандар үчүн гана',ln);const p=prec===undefined?6:+prec;s=type==='%'?(nv(v)*100).toFixed(p)+'%':nv(v).toFixed(p)}
+  else s=pstr(v)
+  if(comma)s=s.replace(/^(-?\d+)/,d=>d.replace(/\B(?=(\d{3})+(?!\d))/g,','))
+  const w=+width||0
+  if(s.length<w){
+    if(zero&&!align&&isNum(v)){const neg=s.startsWith('-');s=(neg?'-':'')+s.slice(neg?1:0).padStart(w-(neg?1:0),'0')}
+    else{const f=fill||' ',a=align||(isNum(v)?'>':'<'),gap=w-s.length
+      s=a==='<'?s+f.repeat(gap):a==='>'?f.repeat(gap)+s:f.repeat(gap>>1)+s+f.repeat(gap-(gap>>1))}}
+  return s}
+// показ выражения (с подстановкой значений)
+const PREC={or:1,and:2,not:3,cmp:4,'+':5,'-':5,'*':6,'/':6,'//':6,'%':6,un:7,'**':8}
+function prec(e){return e.t==='bin'?PREC[e.op]:e.t==='un'?7:PREC[e.t]||9}
+function show(e,V){
+  const p=(c,lim,strict)=>{const s=show(c,V);return(strict?prec(c)<=lim:prec(c)<lim)?'('+s+')':s}
+  switch(e.t){
+    case'const':return repr(e.v)
+    case'name':return V&&V.has(e.id)?repr(V.get(e.id)):e.id
+    case'fstr':return'f"'+e.parts.map(x=>typeof x==='string'?x:'{'+show(x.e,V)+(x.spec?':'+x.spec:'')+'}').join('')+'"'
+    case'bin':return p(e.l,PREC[e.op],e.op==='**')+' '+e.op+' '+p(e.r,PREC[e.op],e.op!=='+'&&e.op!=='*'&&e.op!=='**')
+    case'un':return e.op+p(e.e,7)
+    case'not':return'not '+p(e.e,3)
+    case'and':case'or':return p(e.l,PREC[e.t])+' '+e.t+' '+p(e.r,PREC[e.t])
+    case'cmp':return e.es.map((x,i)=>(i?e.ops[i-1]+' ':'')+p(x,5)).join(' ')
+    case'call':return e.f+'('+e.args.map(a=>show(a,V)).concat(Object.entries(e.kw).map(([k,v])=>k+'='+show(v,V))).join(', ')+')'
+    case'meth':return p(e.o,9)+'.'+e.name+'('+e.args.map(a=>show(a,V)).join(', ')+')'
+    case'idx':return p(e.o,9)+'['+show(e.i,V)+']'
+    case'slice':return p(e.o,9)+'['+(e.a?show(e.a,V):'')+':'+(e.b?show(e.b,V):'')+']'}
+  return'?'}
+function walk(body,f){for(const s of body){f(s);if(s.br)for(const b of s.br){f({t:'_cond',e:b.cond});walk(b.body,f)}if(s.els){f({t:'_else'});walk(s.els.body,f)}if(s.body&&!s.br)walk(s.body,f)}}
+function exprWalk(e,f){if(!e||typeof e!=='object')return;f(e);for(const k of['l','r','e','o','i','a','b'])if(e[k]&&e[k].t)exprWalk(e[k],f);if(e.es)e.es.forEach(x=>exprWalk(x,f));if(e.args)e.args.forEach(x=>exprWalk(x,f));if(e.kw)Object.values(e.kw).forEach(x=>exprWalk(x,f));if(e.parts)e.parts.forEach(x=>x.e&&exprWalk(x.e,f))}
+function features(prog){
+  const s=new Set()
+  walk(prog,st=>{
+    if(st.t==='if'){s.add('if');if(st.br.length>1)s.add('elif');if(st.els)s.add('else')}
+    if(st.t==='for'||st.t==='while')s.add(st.t)
+    for(const e of[st.e,st.cond,st.it])exprWalk(e,x=>{if(x.t==='call')s.add(x.f);if(x.t==='fstr')s.add('fstr');if(x.t==='meth')s.add('.'+x.name)})})
+  return s}
+// ---------- исполнитель ----------
+class Run{
+  constructor(src,limit=4000){this.prog=parseProgram(src);this.vars=new Map();this.out='';this.con=[];this.ins=[];this.steps=0;this.limit=limit;this.ln=0;this.printed=null}
+  snap(o){
+    if(++this.steps>this.limit)throw new PyErr('TimeoutError','Кадамдар өтө көп ('+this.limit+' ашык)',this.ln,'Балким, while цикли эч качан бүтпөйт: шарттагы өзгөрмө өзгөрүп жатабы, текшер.')
+    return Object.assign({n:this.ln,vars:[...this.vars],so:this.out.length,co:this.con.length,ni:this.ins.length},o)}
+  write(s,c='out'){this.con.push({c,s});if(c==='out')this.out+=s}
+  *main(){const sig=yield*this.exec(this.prog);if(sig)throw new PyErr('SyntaxError',sig+' циклдин сыртында',this.ln,sig+' for же while ичинде гана колдонулат.');this.ln=0;yield this.snap({kind:'end',n:0,detail:'Программа аяктады'})}
+  *exec(body){for(const s of body){const sig=yield*this.stmt(s);if(sig)return sig}return null}
+  *stmt(s){
+    this.ln=s.n
+    switch(s.t){
+      case'assign':{
+        const had=this.vars.has(s.name),old=this.vars.get(s.name)
+        let v=yield*this.ev(s.e)
+        const sub=show(s.e,this.vars),src=show(s.e)
+        if(s.op!=='='){
+          if(!had)throw new PyErr('NameError','«'+s.name+'» өзгөрмөсү али түзүлгөн жок, ошондуктан '+s.op+' иштебейт',s.n,'Адегенде баштапкы маани бер, мисалы: '+s.name+' = 0')
+          v=binop(s.op.slice(0,-1),old,v,s.n)}
+        this.vars.set(s.name,v);this.ln=s.n
+        const chain=s.op==='='?[src,sub,repr(v)]:[s.name+' '+s.op[0]+(s.op.length>2?s.op[1]:'')+' '+src,repr(old)+' '+s.op.slice(0,-1)+' '+sub,repr(v)]
+        yield this.snap({kind:'assign',head:s.name+' '+s.op+' '+src,chain:dedup(chain),val:v,name:s.name,old:had?old:undefined,isNew:!had})
+        return null}
+      case'expr':{
+        this.printed=null;const v=yield*this.ev(s.e);this.ln=s.n
+        if(this.printed!==null)yield this.snap({kind:'print',head:show(s.e),text:this.printed})
+        else yield this.snap({kind:'expr',head:show(s.e),chain:[repr(v)]})
+        return null}
+      case'if':{
+        for(const b of s.br){this.ln=b.n
+          const c=yield*this.ev(b.cond),ok=truthy(c)
+          yield this.snap({kind:b===s.br[0]?'if':'elif',n:b.n,res:ok,head:show(b.cond),chain:dedup([show(b.cond),show(b.cond,this.vars)]),val:c})
+          if(ok)return yield*this.exec(b.body)}
+        if(s.els){this.ln=s.els.n;yield this.snap({kind:'else',n:s.els.n,res:true,head:'else'});return yield*this.exec(s.els.body)}
+        return null}
+      case'for':{
+        const it=yield*this.ev(s.it);let seq,total
+        if(it instanceof Range){total=it.len}
+        else if(typeof it==='string'){seq=[...it];total=seq.length}
+        else throw new PyErr('TypeError',tname(it)+' боюнча цикл жүргүзүүгө болбойт',s.n,tname(it)==='int'?'n жолу кайталоо үчүн мындай жаз: for i in range(n):':'')
+        let k=0
+        for(;k<total;){
+          const x=seq?seq[k]:it.a+k*it.s;k++
+          this.vars.set(s.v,x);this.ln=s.n
+          yield this.snap({kind:'for',head:'for '+s.v+' in '+show(s.it),iter:k,total,name:s.v,val:x})
+          const sig=yield*this.exec(s.body);if(sig==='break')break}
+        this.ln=s.n;yield this.snap({kind:'forend',n:s.n,iter:k,total,head:'for '+s.v+' in '+show(s.it)})
+        return null}
+      case'while':{
+        let k=0
+        for(;;){this.ln=s.n;const c=yield*this.ev(s.cond),ok=truthy(c)
+          yield this.snap({kind:'while',res:ok,iter:ok?k+1:k,head:show(s.cond),chain:dedup([show(s.cond),show(s.cond,this.vars)])})
+          if(!ok)break;k++
+          const sig=yield*this.exec(s.body);if(sig==='break')break}
+        return null}
+      case'break':case'continue':yield this.snap({kind:s.t,head:s.t});return s.t
+      case'pass':yield this.snap({kind:'pass',head:'pass'});return null}}
+  *ev(e){
+    switch(e.t){
+      case'const':return e.v
+      case'name':{
+        if(this.vars.has(e.id))return this.vars.get(e.id)
+        const low=e.id.toLowerCase()
+        let hint=BUILTINS.includes(low)?'Python чоң жана кичине тамгаларды айырмалайт: '+low+' деп жазуу керек.':''
+        if(!hint&&BUILTINS.includes(e.id))hint=e.id+' — бул функция, аны кашаа менен чакырышат: '+e.id+'(...)'
+        if(!hint&&/[а-яё]/i.test(e.id))hint='Эгер бул текст болсо, аны тырмакчага ал: "'+e.id+'"'
+        if(!hint)hint='Жазылышын текшер же өзгөрмөнү ушул саптан мурун түз.'
+        throw new PyErr('NameError','«'+e.id+'» деген ат аныкталган эмес',this.ln,hint)}
+      case'fstr':{let s='';for(const p of e.parts)s+=typeof p==='string'?p:fmt(yield*this.ev(p.e),p.spec,this.ln);return s}
+      case'bin':{const a=yield*this.ev(e.l),b=yield*this.ev(e.r);return binop(e.op,a,b,this.ln)}
+      case'un':{const a=yield*this.ev(e.e);if(!isNum(a))throw new PyErr('TypeError',e.op+' белгисин тексттин алдына коюуга болбойт',this.ln);if(e.op==='+')return a instanceof F?a:+a;return a instanceof F?new F(-a.v):-a}
+      case'not':return!truthy(yield*this.ev(e.e))
+      case'and':{const a=yield*this.ev(e.l);return truthy(a)?yield*this.ev(e.r):a}
+      case'or':{const a=yield*this.ev(e.l);return truthy(a)?a:yield*this.ev(e.r)}
+      case'cmp':{let a=yield*this.ev(e.es[0]);for(let k=0;k<e.ops.length;k++){const b=yield*this.ev(e.es[k+1]);if(!compare(e.ops[k],a,b,this.ln))return false;a=b}return true}
+      case'call':return yield*this.call(e)
+      case'meth':{const o=yield*this.ev(e.o),a=[];for(const x of e.args)a.push(yield*this.ev(x));return this.meth(o,e.name,a)}
+      case'idx':{const o=yield*this.ev(e.o),i=yield*this.ev(e.i)
+        if(typeof o!=='string')throw new PyErr('TypeError','Чарчы кашаалар бул жерде '+tname(o)+' менен эмес, текст менен гана иштейт',this.ln)
+        if(typeof i!=='number')throw new PyErr('TypeError','Белгинин номери бүтүн сан болушу керек',this.ln)
+        const j=i<0?o.length+i:i;if(j<0||j>=o.length)throw new PyErr('IndexError',i+' номерлүү белги жок (тексттин узундугу '+o.length+')',this.ln,'Номерлөө 0дөн башталат: акыркы белги — s[-1].')
+        return o[j]}
+      case'slice':{const o=yield*this.ev(e.o);if(typeof o!=='string')throw new PyErr('TypeError','Кесим текст менен гана иштейт',this.ln)
+        const L=o.length,norm=x=>x<0?Math.max(0,L+x):Math.min(L,x)
+        const a=e.a?norm(yield*this.ev(e.a)):0,b=e.b?norm(yield*this.ev(e.b)):L;return o.slice(a,Math.max(a,b))}}}
+  meth(o,name,a){
+    const ln=this.ln
+    if(typeof o!=='string')throw new PyErr('AttributeError',tname(o)+' түрүндө .'+name+'() методу жок',ln,tname(o)==='int'?'.upper() сыяктуу методдор текстте гана бар.':'')
+    if(!STRM.includes(name))throw new PyErr('AttributeError','Текстте .'+name+'() методу жок',ln)
+    const S=x=>{if(typeof x!=='string')throw new PyErr('TypeError','.'+name+'() аргументи текст болушу керек',ln);return x}
+    switch(name){
+      case'upper':return o.toUpperCase();case'lower':return o.toLowerCase()
+      case'strip':return o.trim();case'lstrip':return o.trimStart();case'rstrip':return o.trimEnd()
+      case'title':return o.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu,(m,p,c)=>p+c.toUpperCase())
+      case'capitalize':return o.charAt(0).toUpperCase()+o.slice(1).toLowerCase()
+      case'replace':return o.split(S(a[0])).join(S(a[1]))
+      case'startswith':return o.startsWith(S(a[0]));case'endswith':return o.endsWith(S(a[0]))
+      case'isdigit':return o.length>0&&/^\d+$/.test(o)
+      case'isalpha':return o.length>0&&/^\p{L}+$/u.test(o)
+      case'isalnum':return o.length>0&&/^[\p{L}\d]+$/u.test(o)
+      case'isupper':return/\p{L}/u.test(o)&&o===o.toUpperCase();case'islower':return/\p{L}/u.test(o)&&o===o.toLowerCase()
+      case'count':return S(a[0])?o.split(a[0]).length-1:o.length+1
+      case'find':return o.indexOf(S(a[0]))
+      case'zfill':return o.padStart(+a[0],'0')}}
+  *call(e){
+    const ln=this.ln,args=[],kw={}
+    if(e.f==='print'||e.f==='input'||BUILTINS.includes(e.f)){}else throw new PyErr('NameError','«'+e.f+'» деген функция белгисиз',ln,BUILTINS.includes(e.f.toLowerCase())?'Кичине тамгалар менен жазуу керек: '+e.f.toLowerCase()+'()':'Бул жерде колдонсо болот: '+BUILTINS.join(', '))
+    for(const a of e.args)args.push(yield*this.ev(a))
+    for(const k in e.kw)kw[k]=yield*this.ev(e.kw[k])
+    const n=args.length,need=(lo,hi,what)=>{if(n<lo||n>hi)throw new PyErr('TypeError',e.f+'() '+what,ln)}
+    if(e.f!=='print'&&Object.keys(kw).length)throw new PyErr('TypeError',e.f+'() аталган аргументтерди кабыл албайт',ln)
+    switch(e.f){
+      case'print':{
+        for(const k in kw)if(k!=='sep'&&k!=='end')throw new PyErr('TypeError','print функциясында '+k+' деген параметр жок',ln,'sep= жана end= гана бар.')
+        const sep='sep'in kw?pstr(kw.sep):' ',end='end'in kw?pstr(kw.end):'\n'
+        const text=args.map(pstr).join(sep);this.write(text+end);this.printed=text;return null}
+      case'input':{
+        need(0,1,'бир гана суроо текстин кабыл алат')
+        const prompt=n?pstr(args[0]):''
+        if(prompt)this.write(prompt,'prompt')
+        const v=yield{wait:true,prompt,n:ln}
+        if(v===undefined||v===null)throw new PyErr('EOFError','Программа дагы жооп сурап жатат, бирок жооптор бүттү',ln,'Балким, ашыкча input() бардыр же цикл керегинен көп кайталанып жатат.')
+        const val=String(v);this.ins.push(val);this.write(val+'\n','in')
+        yield this.snap({kind:'input',head:show(e),val,prompt})
+        return val}
+      case'int':{
+        need(0,1,'бир гана маани кабыл алат');if(!n)return 0;const x=args[0]
+        if(typeof x==='string'){const t=x.trim().replace(/_/g,'');if(/^[-+]?\d+$/.test(t))return parseInt(t,10)
+          throw new PyErr('ValueError','int() '+repr(x)+' текстин бүтүн санга айландыра албайт',ln,/^[-+]?\d*[.,]\d+$/.test(t)?'Бул бөлчөк сан: float() колдон, үтүрдү чекитке алмаштыр.':t===''?'Жооп бош окшойт.':'Цифраларды гана жаз.')}
+        if(x instanceof F)return Math.trunc(x.v)
+        if(typeof x==='number'||typeof x==='boolean')return+x
+        throw new PyErr('TypeError','int() '+tname(x)+' менен иштебейт',ln)}
+      case'float':{
+        need(0,1,'бир гана маани кабыл алат');if(!n)return new F(0);const x=args[0]
+        if(typeof x==='string'){const t=x.trim();if(/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t))return new F(parseFloat(t))
+          throw new PyErr('ValueError','float() '+repr(x)+' текстин санга айландыра албайт',ln,t.includes(',')?'Pythonдо бөлчөк бөлүгү чекит менен бөлүнөт: 2,5 эмес, 2.5.':'')}
+        if(isNum(x))return new F(nv(x))
+        throw new PyErr('TypeError','float() '+tname(x)+' менен иштебейт',ln)}
+      case'str':need(0,1,'бир гана маани кабыл алат');return n?pstr(args[0]):''
+      case'bool':return n?truthy(args[0]):false
+      case'type':need(1,1,'бир гана маани кабыл алат');return"<class '"+tname(args[0])+"'>"
+      case'len':{need(1,1,'бир гана маани кабыл алат');const x=args[0];if(typeof x==='string')return[...x].length;if(x instanceof Range)return x.len
+        throw new PyErr('TypeError',tname(x)+' түрүнүн узундугу жок',ln,tname(x)==='int'?'len() тексттеги белгилерди санайт. Сан үчүн: len(str(n)).':'')}
+      case'abs':need(1,1,'бир гана сан кабыл алат');if(!isNum(args[0]))throw new PyErr('TypeError','abs() үчүн сан керек',ln);return args[0]instanceof F?new F(Math.abs(args[0].v)):Math.abs(+args[0])
+      case'round':{need(1,2,'сан жана каалаганда белгилердин санын кабыл алат');const x=args[0];if(!isNum(x))throw new PyErr('TypeError','round() үчүн сан керек',ln)
+        const v=nv(x)
+        if(n===1||args[1]===null){const f=Math.floor(v),d=v-f;return d>0.5?f+1:d<0.5?f:(f%2===0?f:f+1)}
+        const p=Math.pow(10,+args[1]);const r=Math.round(v*p+(v>=0?1e-9:-1e-9))/p;return x instanceof F?new F(r):r}
+      case'min':case'max':{
+        if(!n)throw new PyErr('TypeError',e.f+'() үчүн жок дегенде бир маани керек',ln)
+        let list=args;if(n===1){if(typeof args[0]==='string')list=[...args[0]];else throw new PyErr('TypeError',e.f+'() бир маани менен текстте гана иштейт. Бир нечесин бер: '+e.f+'(a, b)',ln)}
+        let best=list[0];for(const x of list.slice(1)){if(e.f==='min'?compare('<',x,best,ln):compare('>',x,best,ln))best=x}return best}
+      case'range':{
+        need(1,3,'1ден 3кө чейин сан кабыл алат');for(const x of args)if(typeof x!=='number'&&typeof x!=='boolean')throw new PyErr('TypeError','range() бүтүн сандарды гана кабыл алат, ал эми '+tname(x)+' келди',ln,tname(x)==='str'?'input() берген маани — текст. Мындай керек: int(input()).':tname(x)==='float'?'/ ордуна // же int(...) колдон.':'')
+        const[a,b,s]=n===1?[0,+args[0],1]:[+args[0],+args[1],n>2?+args[2]:1]
+        if(s===0)throw new PyErr('ValueError','range() кадамы 0 боло албайт',ln)
+        return new Range(a,b,s)}}}
+}
+function dedup(a){const r=[];for(const x of a)if(r[r.length-1]!==x)r.push(x);return r}
+// запуск без визуализации — для проверки
+function runSilent(src,inputs,limit=200000){
+  const R=new Run(src,limit),q=[...inputs],g=R.main();let r,v
+  for(;;){r=g.next(v);v=undefined;if(r.done)break;if(r.value.wait)v=q.length?String(q.shift()):undefined}
+  return{out:R.out,left:q.length,R}}
+if(typeof module!=='undefined')module.exports={Run,runSilent,parseProgram,features,PyErr,F,repr,pstr}
+// ============ Бөлүмдөр жана миссиялар (KY) ============
+const L=(i,t)=>r=>r.lines[i]===String(t)
+const Lines=a=>r=>JSON.stringify(r.lines)===JSON.stringify(a.map(String))
+const Src=re=>r=>re.test(r.src)
+const Has=f=>r=>r.feats.has(f)
+const Num=n=>r=>typeof r.vars.get(n)==='number'
+const Ever=(n,v)=>r=>r.events.some(e=>e.kind==='assign'&&e.name===n&&pstr(e.val)===String(v))
+const Fin=(n,v)=>r=>r.vars.has(n)&&pstr(r.vars.get(n))===String(v)
+const All=(...f)=>r=>f.every(x=>x(r))
+// ---- содержимое игры приходит с сайта (window.__NICE) ----
+const __CK=s=>{try{return eval('('+s+')')}catch(e){console.error('check',s,e);return()=>false}}
+const CHAPTERS=__NICE.content.topics.map(t=>({...t}))
+const MISSIONS=__NICE.content.tasks.map(t=>({...t,ch:CHAPTERS.findIndex(c=>c.id===t.topic),ins:[...(t.ins||[])],tests:t.tests||[],steps:t.steps.map(s=>({...s,c:__CK(s.c)}))}))
+const SOL=MISSIONS.map(m=>m.sol||'')
+// ============ Рисунки ============
+const HERO=`<svg class="hero" viewBox="0 0 200 300" aria-label="Бекжан">
+<ellipse cx="100" cy="292" rx="50" ry="7" fill="#0000002a"/>
+<g class="legs"><rect x="77" y="222" width="20" height="58" rx="9" fill="#2b3a55"/><rect x="103" y="222" width="20" height="58" rx="9" fill="#2b3a55"/><path d="M68 286 q2 -12 29 -9 v9z" fill="#4a2c16"/><path d="M132 286 q-2 -12 -29 -9 v9z" fill="#4a2c16"/></g>
+<g class="armL"><rect x="45" y="148" width="21" height="66" rx="10" fill="#fffaf0" stroke="#e3d6bd" stroke-width="2"/><circle cx="55.5" cy="216" r="10.5" fill="#f1c39b"/></g>
+<g class="armR"><rect x="134" y="148" width="21" height="66" rx="10" fill="#fffaf0" stroke="#e3d6bd" stroke-width="2"/><circle cx="144.5" cy="216" r="10.5" fill="#f1c39b"/></g>
+<g class="torso"><path d="M60 152 Q100 136 140 152 L133 232 H67Z" fill="#d7192b"/><path d="M87 142 L100 180 L113 142Z" fill="#fffaf0"/><path d="M60 152 Q100 136 140 152" stroke="#ffc21a" stroke-width="5" fill="none"/><path d="M87 143 L100 180 L113 143" stroke="#ffc21a" stroke-width="4" fill="none"/><path d="M72 200 q7 -12 14 0 q-7 7 -7 0 M114 200 q7 -12 14 0 q-7 7 -7 0" stroke="#ffc21a" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="66" y="222" width="68" height="10" rx="3" fill="#6b3d17"/><rect x="94" y="220" width="12" height="13" rx="2" fill="#ffc21a"/></g>
+<g class="head"><rect x="90" y="128" width="20" height="18" fill="#e3ad84"/><circle cx="57" cy="106" r="9" fill="#e9b48b"/><circle cx="143" cy="106" r="9" fill="#e9b48b"/><circle cx="100" cy="104" r="44" fill="#f1c39b"/>
+<path d="M58 90 q10 -12 22 -5 q7 -9 20 -3 q11 -7 22 2 q13 -3 19 8 L141 80 H59Z" fill="#1f1a17"/>
+<circle cx="73" cy="119" r="7.5" fill="#f2968a" opacity=".55"/><circle cx="127" cy="119" r="7.5" fill="#f2968a" opacity=".55"/>
+<g class="eyes"><ellipse cx="84" cy="105" rx="5.8" ry="7.2" fill="#1f1a17"/><ellipse cx="116" cy="105" rx="5.8" ry="7.2" fill="#1f1a17"/><circle cx="86" cy="102" r="2.1" fill="#fff"/><circle cx="118" cy="102" r="2.1" fill="#fff"/></g>
+<path class="brows" d="M76 92 q8 -5 15 0 M109 92 q8 -5 15 0" stroke="#1f1a17" stroke-width="3.2" fill="none" stroke-linecap="round" style="transition:transform .3s"/>
+<path class="mouth" d="M88 122 q12 12 24 0" stroke="#7a2e1f" stroke-width="3.6" fill="none" stroke-linecap="round"/><ellipse class="mouthO" cx="100" cy="125" rx="8" ry="7.5" fill="#7a2e1f"/>
+<g class="kalpak"><path d="M55 82 C60 42 86 14 100 7 C114 14 140 42 145 82 Z" fill="#fdfbf4" stroke="#d8cfba" stroke-width="2"/>
+<path d="M100 13 C96 34 92 54 90 76 M100 13 C104 34 108 54 110 76" stroke="#1f1a17" stroke-width="2" fill="none"/>
+<path d="M76 64 q6 -9 11 0 q-5 5 -5 0 M113 64 q6 -9 11 0 q-5 5 -5 0 M95 40 q5 -7 10 0" stroke="#1f1a17" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M51 85 L54 71 Q100 62 146 71 L149 85 Q100 76 51 85Z" fill="#1f1a17"/><path d="M93 74 L100 62 L107 74Z" fill="#fdfbf4"/><path d="M93 74 L100 62 L107 74" stroke="#1f1a17" stroke-width="2.2" fill="none"/>
+<path d="M100 7 l-4 -6 h8z" fill="#1f1a17"/></g></g></svg>`
+const EAGLE=`<svg viewBox="0 0 60 60" aria-label="Бүркүт"><circle cx="30" cy="30" r="29" fill="#ffc21a"/><path d="M10 50 Q14 30 30 28 Q46 30 50 50Z" fill="#5a3a1e"/><path d="M14 46 Q20 34 30 34 M46 46 Q40 34 30 34" stroke="#3f2812" stroke-width="2" fill="none"/><circle cx="30" cy="22" r="12" fill="#c8892e"/><path d="M21 18 Q30 10 39 18" stroke="#8a5a1c" stroke-width="2" fill="none"/><circle cx="26" cy="21" r="2.6" fill="#1f1a17"/><circle cx="34" cy="21" r="2.6" fill="#1f1a17"/><circle cx="26.8" cy="20.2" r=".9" fill="#fff"/><circle cx="34.8" cy="20.2" r=".9" fill="#fff"/><path d="M27 25 Q30 24 33 25 Q32 31 29 31 Q30 28 27 25Z" fill="#ffb020" stroke="#8a5a1c" stroke-width="1"/></svg>`
+const BG=`<svg class="bg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset=".75" stop-color="#fff1d6"/></linearGradient>
+<pattern id="orn" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#d7192b"/><path d="M0 12 L8 2 L16 12Z" fill="#ffc21a"/></pattern></defs>
+<rect width="800" height="400" fill="url(#sky)"/>
+<circle cx="110" cy="70" r="46" fill="#ffc21a33"/><circle cx="110" cy="70" r="30" fill="#ffc21a"/>
+<g class="clouds" fill="#fff" opacity=".9"><g style="animation:cloud 40s linear infinite"><ellipse cx="300" cy="60" rx="40" ry="14"/><ellipse cx="325" cy="50" rx="24" ry="14"/></g><g style="animation:cloud 55s linear infinite;animation-delay:-20s"><ellipse cx="560" cy="40" rx="34" ry="12"/><ellipse cx="580" cy="32" rx="20" ry="11"/></g></g>
+<path d="M0 230 L90 150 L150 190 L260 90 L360 200 L470 110 L560 180 L680 80 L800 170 V400 H0Z" fill="#a8bfe0"/>
+<path d="M260 90 L292 124 L275 119 L260 134 L246 119 L228 126Z M680 80 L712 114 L694 108 L680 124 L666 108 L648 116Z M470 110 L494 136 L480 132 L470 142 L460 132 L446 137Z" fill="#fff"/>
+<path d="M0 270 L120 200 L220 250 L330 185 L450 255 L560 210 L700 250 L800 220 V400 H0Z" fill="#86a7d2"/>
+<path d="M0 300 Q200 262 420 292 T800 282 V400 H0Z" fill="#9fd07f"/><rect y="320" width="800" height="80" fill="#b7df8f"/>
+
+<g fill="#ff6b8a"><circle cx="40" cy="352" r="4"/><circle cx="210" cy="368" r="4"/><circle cx="470" cy="358" r="4"/></g><g fill="#ffd34d"><circle cx="120" cy="372" r="4"/><circle cx="360" cy="350" r="4"/><circle cx="530" cy="376" r="4"/></g>
+</svg><style>@keyframes cloud{from{transform:translateX(-400px)}to{transform:translateX(500px)}}</style>`
+// сахналардын тексттери (KY)
+const WT={
+ notGot:'🤔 Түшүнгөн жокмун…',
+ guestsReply:['Салам, балам!','Абдан жакшы!','Мен да 12 жаштамын! 🎉'],
+ guestsNames:['Аксакал','Апа','Айдай'],
+ cloth:'Дасторкон', each:'ар бирине', left:'ашып калды', plates:'табак',
+ board:'БОЗ ҮЙДҮН ЖАНЫНДА',
+ basket:'Себет', apples:'алма',
+ guestName:'Конок', guestHi:'Салам, Бекжан! 😊',
+ cakeNow:'азыр', cakeLater:'5 жылдан кийин', cakeText:'Бул сан эмес, текст — шамдарды санай албайбыз!',
+ price:'Баасы', pcs:'даана', total:'Баары', som:'сом',
+ tempWord:'Температура', cold:'Суук', warm:'Жылуу',
+ door:'БОЗ ҮЙДҮН ЭШИГИ', pass:'Сырсөз', open:'Кириңиз!', locked:'Жабык',
+ horses:'ат', pairOk:'Баары жуп!', pairBad:'Бирөө жупсуз',
+ points:'упай', medal:['Эң сонун!','Жакшы','Дагы машыгып көр'],
+ finish:'МАРА', place:'1-орун!', you:'Бекжан', rivals:['Азамат','Нурсултан'],
+ herd:'Үйүр', count:'Баары',
+ days:['Дш','Шш','Шр','Бш','Жм','Иш','Жк'], goal:'Велосипед', enough:'Жетет! 🎉',
+ yurtsLbl:'Кымыз — жуп боз үйлөргө гана',
+ table:'Көбөйтүү таблицасы'
+}
+// ============ Свой мир для каждой миссии ============
+const W={}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+const wnum=s=>{const m=String(s??'').match(/-?\d+/);return m?+m[0]:NaN}
+const setH=(el,h)=>{if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;return true}return false}
+function wsync(box,items,make,anim){
+  const ch=[...box.children],ok=ch.length<=items.length&&ch.every((c,i)=>c.dataset.k===items[i].k)
+  if(!ok)box.replaceChildren()
+  for(let i=box.children.length;i<items.length;i++){const e=make(items[i],i);e.dataset.k=items[i].k;if(ok&&anim)e.classList.add('pop');box.append(e)}}
+const SKIN='#f1c39b'
+const FACE=`<circle cx="40" cy="36" r="15" fill="${SKIN}"/><circle cx="34.5" cy="35" r="2" fill="#222"/><circle cx="45.5" cy="35" r="2" fill="#222"/><path d="M35 42 q5 4 10 0" stroke="#7a2e1f" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="31" cy="40" r="3" fill="#f2968a" opacity=".5"/><circle cx="49" cy="40" r="3" fill="#f2968a" opacity=".5"/>`
+function personSVG(k){
+  if(k==='aks')return`<svg viewBox="0 0 80 112"><path d="M14 112 Q16 62 40 56 Q64 62 66 112Z" fill="#1f3b73"/><path d="M33 57 L40 78 L47 57Z" fill="#fffaf0"/><path d="M20 70 H60" stroke="#ffc21a" stroke-width="3"/>${FACE}<path d="M26 41 Q40 76 54 41 Q47 50 40 49 Q33 50 26 41Z" fill="#f4f4f4"/><path d="M23 27 C25 12 36 3 40 1 C44 3 55 12 57 27Z" fill="#fdfbf4" stroke="#cfc6b2"/><path d="M21 29 L23 22 Q40 18 57 22 L59 29 Q40 25 21 29Z" fill="#1f1a17"/></svg>`
+  if(k==='apa')return`<svg viewBox="0 0 80 112"><path d="M14 112 Q16 62 40 56 Q64 62 66 112Z" fill="#b3202c"/><path d="M26 58 Q40 70 54 58 L50 84 H30Z" fill="#1f3b73"/><path d="M22 52 Q16 30 24 18 Q40 6 56 18 Q64 30 58 52 Q56 34 40 30 Q24 34 22 52Z" fill="#fff" stroke="#e2dccd"/>${FACE}<path d="M24 26 Q40 10 56 26 Q40 18 24 26Z" fill="#fff" stroke="#e2dccd"/><path d="M25 23 Q40 14 55 23" stroke="#d7192b" stroke-width="2" fill="none"/></svg>`
+  if(k==='kid')return`<svg viewBox="0 0 80 112"><path d="M18 112 Q20 66 40 60 Q60 66 62 112Z" fill="#16a34a"/>${FACE}<path d="M25 30 Q28 16 40 16 Q52 16 55 30 Q48 24 40 25 Q32 24 25 30Z" fill="#1f1a17"/></svg>`
+  if(k==='girl')return`<svg viewBox="0 0 80 112"><path d="M16 112 Q18 62 40 56 Q62 62 64 112Z" fill="#7c3aed"/><path d="M28 58 L40 80 L52 58 L50 96 H30Z" fill="#d7192b"/><path d="M24 34 Q20 60 22 78 M56 34 Q60 60 58 78" stroke="#1f1a17" stroke-width="5" fill="none" stroke-linecap="round"/>${FACE}<path d="M25 32 Q26 18 40 17 Q54 18 55 32 Q48 24 40 25 Q32 24 25 32Z" fill="#1f1a17"/><ellipse cx="40" cy="19" rx="13" ry="5" fill="#d7192b"/><path d="M45 16 q8 -12 4 -16" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
+const yurtSVG=()=>`<svg class="yurt" viewBox="0 0 120 92"><path d="M8 88 V52 H112 V88Z" fill="#f6efe0" stroke="#c9b89a" stroke-width="2.5"/><path d="M3 55 Q60 2 117 55Z" fill="#fbf6ea" stroke="#c9b89a" stroke-width="2.5"/><rect x="8" y="52" width="104" height="5" fill="#d7192b"/><rect x="8" y="57" width="104" height="3" fill="#ffc21a"/><path d="M22 40 Q60 18 98 40" stroke="#d7192b" stroke-width="3" fill="none"/><rect x="47" y="63" width="26" height="25" rx="2" fill="#d7192b" stroke="#ffc21a" stroke-width="2.5"/><circle cx="60" cy="12" r="5" fill="#e9dcc2" stroke="#c9b89a" stroke-width="1.5"/></svg>`
+const RIDER=`<g><path d="M52 34 L50 12 Q60 6 68 12 L66 34Z" fill="#d7192b"/><circle cx="59" cy="6" r="7" fill="${SKIN}"/><path d="M51 4 L59 -10 L67 4Z" fill="#fdfbf4" stroke="#1f1a17" stroke-width="1.2"/><path d="M50 4 H68" stroke="#1f1a17" stroke-width="2.5"/><path d="M66 18 L80 26" stroke="#d7192b" stroke-width="5" stroke-linecap="round"/></g>`
+function horseSVG(c,m,rider,saddle){return`<svg class="hs" viewBox="0 -14 124 104"><g class="legs"><rect class="lg l1" x="38" y="54" width="7" height="32" rx="3" fill="${c}"/><rect class="lg l2" x="48" y="54" width="7" height="32" rx="3" fill="${c}"/><rect class="lg l3" x="76" y="54" width="7" height="32" rx="3" fill="${c}"/><rect class="lg l4" x="86" y="54" width="7" height="32" rx="3" fill="${c}"/></g><path d="M32 44 q-18 2 -24 26 q12 -8 26 -14z" fill="${m}"/><ellipse cx="62" cy="48" rx="33" ry="17" fill="${c}"/><path d="M82 42 L98 14 L113 20 L97 52Z" fill="${c}"/><ellipse cx="109" cy="21" rx="13" ry="8" fill="${c}" transform="rotate(28 109 21)"/><path d="M96 12 l3 -9 l4 9z" fill="${c}"/><path d="M84 40 L97 10 L93 30Z" fill="${m}"/><circle cx="107" cy="18" r="1.9" fill="#111"/>${saddle?`<rect x="48" y="30" width="24" height="9" rx="3" fill="${saddle}"/>`:''}${rider?RIDER:''}</svg>`}
+const okLines=(M,i)=>M.tests[0][1][i]
+// 1. Гости
+W.guests=(el,M)=>{
+  el.innerHTML=`<div class="wd w-guests"><div class="toshok"></div>${['aks','apa','kid'].map((k,i)=>`<div class="gst"><div class="rep"></div>${personSVG(k)}<span>${WT.guestsNames[i]}</span></div>`).join('')}</div>`
+  const G=[...el.querySelectorAll('.gst')]
+  return(st,anim)=>G.forEach((g,i)=>{const l=st.lines[i],r=g.querySelector('.rep')
+    if(l===undefined){r.className='rep';r.textContent='';return}
+    const ok=l===okLines(M,i),t=ok?WT.guestsReply[i]:WT.notGot
+    if(r.textContent!==t){r.textContent=t;r.className='rep on'+(ok?'':' no');if(anim){g.classList.remove('nod');void g.offsetWidth;g.classList.add('nod')}}})}
+// 2. Боорсоки
+W.boorsok=(el)=>{
+  el.innerHTML=`<div class="wd w-bo"><div class="cloth"><div class="pile"></div></div><div class="cap"></div></div>`
+  const P=el.querySelector('.pile'),C=el.querySelector('.cap'),b=n=>'<i class="bs"></i>'.repeat(Math.max(0,Math.min(n||0,30)))
+  return(st,anim)=>{const L=st.lines.map(wnum);let h,cap
+    if(L.length>=3&&!isNaN(L[2])){const per=Math.floor((isNaN(L[0])?20:L[0])/3);h=[0,1,2].map(()=>`<div class="plate">${b(per)}</div>`).join('')+`<div class="plate extra">${b(L[2])}</div>`;cap=`3 × ${per} · ${WT.left}: ${L[2]}`}
+    else if(L.length>=2&&!isNaN(L[1])){h=[0,1,2,3].map(()=>`<div class="plate">${b(L[1])}</div>`).join('');cap=`4 ${WT.plates} · ${WT.each} ${L[1]}`}
+    else if(L.length>=1&&!isNaN(L[0])){h=`<div class="heap">${b(L[0])}</div>`;cap=`${WT.cloth}: ${L[0]}`}
+    else{h='<div class="heap q">?</div>';cap=WT.cloth}
+    if(setH(P,h)){C.textContent=cap;if(anim)P.querySelectorAll('.bs').forEach((x,i)=>{x.style.animationDelay=i*28+'ms';x.classList.add('drop')})}}}
+// 3. Табличка
+W.sign=(el)=>{
+  el.innerHTML=`<div class="wd w-sign">${yurtSVG()}<div class="board"><b>${WT.board}</b><div class="bl"></div></div></div>`
+  const B=el.querySelector('.bl')
+  return(st,anim)=>wsync(B,st.lines.map((s,i)=>({k:i+s,s})),it=>{const n=wnum(it.s),d=mk('div','brow');d.innerHTML=`<span class="chalk">${esc(it.s)}</span><span class="icons">${!isNaN(n)?(/кымыз/i.test(it.s)?'<i class="bowl"></i>':'<i class="man"></i>').repeat(Math.min(Math.max(n,0),12)):''}</span>`;return d},anim)}
+// 4. Ширдак
+W.shirdak=(el)=>{
+  el.innerHTML=`<div class="wd w-sh"><div class="felt"><div class="rows"></div></div></div>`
+  const B=el.querySelector('.rows')
+  return(st,anim)=>wsync(B,st.lines.map((s,i)=>({k:i+s,s})),it=>{const d=mk('div','srow');d.innerHTML=[...it.s].slice(0,22).map((c,j)=>`<i class="${c==='*'?'dia':c==='<'?'hl':c==='>'?'hr':'ch'}" style="--d:${j*45}ms">${'*<>'.includes(c)?'':esc(c)}</i>`).join('');return d},anim)}
+// 5. Яблоки
+W.basket=(el)=>{
+  el.innerHTML=`<div class="wd w-bk"><div class="tree"><div class="crown">${'<i class="ap"></i>'.repeat(9)}</div><div class="trunk"></div></div><div class="bsk"><div class="aps"></div><div class="wick"></div></div><b class="cnt"></b></div>`
+  const A=el.querySelector('.aps');let n0=-1
+  return(st,anim)=>{const v=st.vars.get('apples'),n=typeof v==='number'?Math.max(0,Math.min(v,24)):0
+    if(n!==n0){const from=anim&&n0>=0?n0:n;A.innerHTML='';for(let i=0;i<n;i++){const a=mk('i','ap');if(i>=from){a.classList.add('fall');a.style.animationDelay=(i-from)*140+'ms'}A.append(a)}n0=n}
+    el.querySelector('.cnt').textContent=v===undefined?'apples = ?':`apples = ${repr(v)}`}}
+// 6. Знакомство
+W.guest=(el)=>{
+  el.innerHTML=`<div class="wd w-gu">${yurtSVG()}<div class="girl"><div class="rep"></div>${personSVG('girl')}<span class="tag">?</span></div></div>`
+  const G=el.querySelector('.girl')
+  return(st)=>{const nm=st.vars.has('name')?pstr(st.vars.get('name')):null
+    G.classList.toggle('in',st.ins.length>0||nm!==null);G.querySelector('.tag').textContent=nm??(st.ins[0]??'?')
+    const l=st.lines[0],r=G.querySelector('.rep'),ok=l!==undefined&&nm!==null&&l==='Салам, '+nm
+    r.textContent=l===undefined?'':ok?WT.guestHi:WT.notGot;r.className='rep'+(l!==undefined?' on':'')+(l!==undefined&&!ok?' no':'');G.classList.toggle('wave',ok)}}
+// 7. Торт
+W.cake=(el)=>{
+  el.innerHTML=`<div class="wd w-ck"><div class="cake c1"><div class="cn"></div><div class="tier"></div><b>?</b><small>${WT.cakeNow}</small></div><div class="arr">➜</div><div class="cake c2"><div class="cn"></div><div class="tier"></div><b></b><small>${WT.cakeLater}</small></div><div class="warn"></div></div>`
+  const c1=el.querySelector('.c1'),c2=el.querySelector('.c2'),w=el.querySelector('.warn')
+  const cand=(n,hot)=>Array.from({length:Math.min(Math.max(n,0),20)},(_,i)=>`<i class="${hot&&i>=n-5?'hot':''}"></i>`).join('')
+  return(st)=>{const a=st.vars.get('age')
+    if(a===undefined){setH(c1.querySelector('.cn'),'');c1.querySelector('b').textContent='?';w.textContent=''}
+    else if(typeof a==='string'){setH(c1.querySelector('.cn'),'<em>?</em>');c1.querySelector('b').textContent=repr(a);w.textContent=WT.cakeText}
+    else{setH(c1.querySelector('.cn'),cand(a));c1.querySelector('b').textContent=a;w.textContent=''}
+    const l=wnum(st.lines[0]);c2.classList.toggle('on',!isNaN(l));if(!isNaN(l)){setH(c2.querySelector('.cn'),cand(l,true));c2.querySelector('b').textContent=l}}}
+// 8. Базар
+W.bazaar=(el)=>{
+  el.innerHTML=`<div class="wd w-bz"><div class="stall"><div class="awn"></div><div class="crate">${'<i class="ap"></i>'.repeat(12)}</div><div class="ptag">${WT.price}: <b class="pv">?</b></div></div><div class="bag"><div class="aps"></div><b class="bc">0 ${WT.pcs}</b></div><div class="till"><small>${WT.total}</small><b class="tv">—</b><div class="coins"></div></div></div>`
+  return(st,anim)=>{const p=st.vars.get('price'),c=st.vars.get('count'),n=typeof c==='number'?Math.max(0,Math.min(c,12)):0
+    el.querySelector('.pv').textContent=p===undefined?'?':repr(p)+' '+WT.som
+    if(setH(el.querySelector('.bag .aps'),'<i class="ap"></i>'.repeat(n))&&anim)el.querySelectorAll('.bag .ap').forEach((x,i)=>{x.style.animationDelay=i*110+'ms';x.classList.add('fall')})
+    el.querySelector('.bc').textContent=(c===undefined?0:repr(c))+' '+WT.pcs
+    const t=wnum(st.lines[0]),tl=el.querySelector('.till');tl.classList.toggle('on',!isNaN(t));el.querySelector('.tv').textContent=isNaN(t)?'—':t+' '+WT.som
+    setH(el.querySelector('.coins'),isNaN(t)?'':'<i></i>'.repeat(Math.min(8,Math.ceil(t/20))))}}
+// 9. Погода
+W.weather=(el,M)=>{
+  const cold=M.tests[0][1][0],warm=M.tests[1][1][0]
+  el.innerHTML=`<div class="wd w-wt"><div class="fx"></div><div class="thermo"><div class="glass"><i></i></div><div class="bulb"></div><b class="tv">?</b></div><div class="kid">${personSVG('kid')}<div class="outfit"></div></div><div class="say"></div></div>`
+  const fx=el.querySelector('.fx');let fk=''
+  return(st)=>{const t=st.vars.get('t'),has=typeof t==='number'
+    el.querySelector('.glass i').style.height=(has?Math.max(0,Math.min(1,(t+30)/70)):0)*100+'%';el.querySelector('.tv').textContent=has?t+'°':'?'
+    const k=!has?'':t<10?'snow':'sun';if(k!==fk){fk=k;fx.innerHTML=k==='snow'?Array.from({length:14},(_,i)=>`<i class="flk" style="left:${i*7.3%100}%;animation-duration:${2.5+i%4}s;animation-delay:-${i*.37}s">❄</i>`).join(''):k==='sun'?'<i class="sun2"></i>':''}
+    const l=st.lines[0];el.querySelector('.outfit').textContent=l===cold?'🧥🧣':l===warm?'👕🧢':l?'🤔':''
+    el.querySelector('.say').textContent=l||''}}
+// 10. Дверь юрты
+W.door=(el,M)=>{
+  const okT=M.tests[0][1][0],noT=M.tests[1][1][0]
+  el.innerHTML=`<div class="wd w-dr"><div class="by">${yurtSVG()}<div class="dleaf"></div><div class="lamp"></div></div><div class="pw"><small>${WT.pass}</small><b>?</b></div><div class="msg"></div></div>`
+  return(st,anim)=>{const w=st.vars.get('word'),l=st.lines[0],o=l===okT,b=l===noT
+    el.querySelector('.pw b').textContent=w===undefined?'?':repr(w)
+    const by=el.querySelector('.by');by.classList.toggle('open',o);by.classList.toggle('bad',b)
+    if(b&&anim){by.classList.remove('shake');void by.offsetWidth;by.classList.add('shake')}
+    el.querySelector('.msg').textContent=o?WT.open:b?'🔒 '+WT.locked:''}}
+// 11. Пары лошадей
+W.pairs=(el,M)=>{
+  el.innerHTML=`<div class="wd w-pr"><div class="hrow"></div><div class="res"></div></div>`
+  const H=el.querySelector('.hrow'),C=['#8b5a2b','#3f2a1a','#c79a5b','#5b4636','#a0522d','#2b2b2b']
+  return(st)=>{const n=st.vars.get('n'),k=typeof n==='number'?Math.max(0,Math.min(n,12)):0,l=st.lines[0],done=l!==undefined
+    const hs=Array.from({length:k},(_,i)=>horseSVG(C[i%6],'#1f1a17'))
+    let h=''
+    if(done){for(let i=0;i<k;i+=2)h+=`<div class="pair${i+1>=k?' solo':''}">${hs[i]}${hs[i+1]||''}</div>`}else h=hs.map(x=>`<div class="pair one">${x}</div>`).join('')
+    setH(H,h);el.querySelector('.res').textContent=!done?(k?k+' '+WT.horses:''):k%2===0?'✓ '+WT.pairOk:'✗ '+WT.pairBad
+    el.querySelector('.res').className='res'+(done?(k%2===0?' ok':' no'):'')}}
+// 12. Оценка
+W.grade=(el)=>{
+  el.innerHTML=`<div class="wd w-gr"><div class="paper"><small>${WT.points}</small><b class="pv">?</b><div class="bar"><i></i><em style="left:70%">70</em><em style="left:90%">90</em></div></div><div class="medal"></div></div>`
+  return(st)=>{const p=st.vars.get('points'),has=typeof p==='number'
+    el.querySelector('.pv').textContent=has?p:'?';el.querySelector('.bar i').style.width=(has?Math.max(0,Math.min(100,p)):0)+'%'
+    const l=st.lines[0],i=WT.medal.indexOf(l),m=el.querySelector('.medal')
+    m.className='medal'+(l?' on':'');m.innerHTML=l?`<span>${i===0?'🥇':i===1?'🥈':i===2?'📚':'🤔'}</span><b>${esc(l)}</b>`:''}}
+// 13. Скачки
+W.race=(el,M)=>{
+  const cheer=M.tests[0][1][0],fin=M.tests[0][1][3]
+  el.innerHTML=`<div class="wd w-rc"><div class="track">${[0,1,2].map(i=>`<div class="lane"><span class="nm">${i?WT.rivals[i-1]:WT.you}</span><div class="hz h${i}">${horseSVG(['#8b4513','#d9d9d9','#2b2b2b'][i],['#1f1a17','#7a7a7a','#111'][i],i===0,['#d7192b','#2563eb','#16a34a'][i])}</div></div>`).join('')}<div class="fin"><b>${WT.finish}</b></div></div><div class="cup"></div></div>`
+  const H=[0,1,2].map(i=>el.querySelector('.h'+i))
+  return(st,anim)=>{const c=st.lines.filter(s=>s===cheer).length,f=st.lines.includes(fin)
+    const pos=[f?1:Math.min(c,4)*.21,f?.8:c*.17,f?.72:c*.15]
+    H.forEach((h,i)=>{const p=Math.min(pos[i],1);const was=h.dataset.p;h.style.left=`calc(${p*100}% - ${p*72}px)`;h.dataset.p=p
+      if(anim&&was!==String(p)){h.classList.add('run');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('run'),900)}})
+    const cup=el.querySelector('.cup');cup.className='cup'+(f?' on':'');cup.textContent=f?'🏆 '+WT.place:''}}
+// 14. Табун
+W.herd=(el)=>{
+  el.innerHTML=`<div class="wd w-hd"><div class="fence"></div><div class="slots"></div><div class="tot"></div></div>`
+  const S=el.querySelector('.slots'),C=['#8b5a2b','#c79a5b','#3f2a1a','#a0522d','#e8e2d6','#5b4636']
+  return(st,anim)=>{const ns=[],other=[];st.lines.forEach(s=>/^-?\d+$/.test(s)?ns.push(+s):other.push(s))
+    wsync(S,ns.slice(0,12).map((n,i)=>({k:i+':'+n,n,i})),it=>mk('div','hslot',`${horseSVG(C[it.i%6],'#1f1a17')}<b>${it.n}</b>`),anim)
+    const t=el.querySelector('.tot');t.textContent=other[0]||'';t.className='tot'+(other.length?' on':'')}}
+// 15. Копилка
+W.piggy=(el,M)=>{
+  const goal=+M.tests[0][1][0]||350
+  el.innerHTML=`<div class="wd w-pg"><div class="days">${WT.days.map(d=>`<i>${d}</i>`).join('')}</div><div class="jar"><div class="fill"></div><div class="coins"></div><b class="mv">?</b></div><div class="bike"><span>🚲</span><small>${WT.goal}: ${goal} ${WT.som}</small><div class="gbar"><i></i></div><b class="ok"></b></div></div>`
+  return(st)=>{const m=st.vars.get('money'),v=typeof m==='number'?m:0
+    el.querySelector('.mv').textContent=m===undefined?'?':m+' '+WT.som
+    el.querySelector('.fill').style.height=Math.max(0,Math.min(1,v/goal))*100+'%'
+    setH(el.querySelector('.coins'),'<i></i>'.repeat(Math.max(0,Math.min(14,Math.round(v/50)))))
+    const it=st.iter||0;el.querySelectorAll('.days i').forEach((d,i)=>d.className=i<it-(st.loopDone?0:1)?'d':i===it-1&&!st.loopDone?'c':'')
+    el.querySelector('.gbar i').style.width=Math.max(0,Math.min(1,v/goal))*100+'%'
+    const done=st.lines.includes(String(goal));el.querySelector('.bike').classList.toggle('on',done);el.querySelector('.bike .ok').textContent=done?WT.enough:''}}
+// 16. Чётные юрты
+W.yurts=(el)=>{
+  el.innerHTML=`<div class="wd w-yu"><small>${WT.yurtsLbl}</small><div class="row">${Array.from({length:10},(_,i)=>`<div class="yt"><span class="ptr">▼</span>${yurtSVG()}<b>${i+1}</b><i class="kcup">🥛</i></div>`).join('')}</div></div>`
+  const Y=[...el.querySelectorAll('.yt')]
+  return(st)=>{const got=new Set(st.lines.map(Number)),cur=st.loopDone?null:st.vars.get('i'),seen=new Set((st.evs||[]).filter(e=>e.kind==='for').map(e=>e.val))
+    Y.forEach((y,k)=>{const n=k+1;y.className='yt'+(got.has(n)?' got':seen.has(n)&&n!==cur?' skip':'')+(n===cur?' cur':'')})}}
+// 17. Таблица умножения
+W.table=(el)=>{
+  el.innerHTML=`<div class="wd w-tb"><small>${WT.table}</small><div class="grid"></div></div>`
+  const G=el.querySelector('.grid')
+  return(st,anim)=>{const rows=[];st.lines.forEach((s,i)=>{const m=s.match(/^(-?\d+)\s*x\s*(-?\d+)\s*=\s*(-?\d+)$/);if(m)rows.push({k:i+s,a:+m[1],b:+m[2],c:+m[3],s})})
+    wsync(G,rows.slice(0,8),r=>mk('div','trow'+(r.a*r.b===r.c?'':' bad'),`<span class="eq">${esc(r.s)}</span><span class="dots">${Array.from({length:Math.max(0,Math.min(r.b,10))},()=>'<span class="grp">'+'<i></i>'.repeat(Math.max(0,Math.min(r.a,12)))+'</span>').join('')}</span>`),anim)}}
+const WMAP=MISSIONS.map(m=>m.world)
+// ============ Приложение ============
+{
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+const store=__NICE.store
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const lines=s=>{const a=s.split('\n');if(a[a.length-1]==='')a.pop();return a}
+const SP=[1700,1200,850,520,260]
+let solved=new Set(store.get('solved',[])),helped=new Set(store.get('help',[])),unlockAll=store.get('unlock',false)
+const S={m:0,res:null,map:{},byLine:{},caret:1,tok:0,cur:-1,prevDone:0,complete:false,typing:false,playLine:0,boxes:new Map(),ins:[]}
+const locked=i=>!unlockAll&&i>0&&!solved.has(i-1)&&!solved.has(i)&&!__NICE.open(i)
+// ---------- главная ----------
+function renderHome(){
+  $('chapters').innerHTML=CHAPTERS.map((C,ci)=>{
+    const ids=MISSIONS.map((m,i)=>i).filter(i=>MISSIONS[i].ch===ci),d=ids.filter(i=>solved.has(i)).length
+    return`<section class="chap"><h2>${C.icon} ${ci+1}. ${esc(C.name)} <span>${C.key} · ${ids.length} ичинен ${d} өтүлдү</span></h2><p class="met">${C.lesson[0].replace(/<[^>]+>/g,'')}</p><div class="tiles">${ids.map(i=>{const m=MISSIONS[i],s=solved.has(i),lk=locked(i)
+      const hp=s&&helped.has(i);return`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${i+1}</span><span class="ic">${m.icon}</span><span class="nm">${esc(m.name)}</span><span class="st">${hp?'🧩 Даяр код менен':s?'⭐ Өзү өттү':lk?'🔒 Адегенде мурункусун өт':'Ойноо →'}</span></button>`}).join('')}</div></section>`}).join('')
+   +`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Кайра ирети менен ачуу':'🔓 Бардык миссияларды ачуу (мугалим үчүн)'}</button><button id="clearBtn">🗑 Маалыматтарды тазалоо</button><span>Тазалоо жетишкендиктерди жана кодду өчүрөт, миссиялар кайра жабылат</span><div class="sum">Мугалим үчүн жыйынтык: <b class="g">⭐ өзү — ${[...solved].filter(i=>!helped.has(i)).length}</b><b class="o">🧩 даяр код менен — ${[...solved].filter(i=>helped.has(i)).length}</b><b>өтүлө элек — ${MISSIONS.length-solved.size}</b></div></div>`
+  $('chapters').querySelectorAll('.tile').forEach(b=>b.onclick=()=>location.hash='m-'+(+b.dataset.i+1))
+  $('unlBtn').onclick=()=>{
+    if(unlockAll){unlockAll=false;store.set('unlock',false);renderHome();return}
+    const u=$('chapters').querySelector('.teach');if(u.querySelector('.pwf'))return
+    const f=mk('form','pwf','<input type="password" id="tPass" placeholder="Мугалимдин сырсөзү" autocomplete="off" aria-label="Мугалимдин сырсөзү"><button type="submit" class="red">Ачуу</button><button type="button" id="pwX">Жокко чыгаруу</button><span id="pwMsg"></span>')
+    u.append(f);$('tPass').focus();$('pwX').onclick=()=>f.remove()
+    f.onsubmit=e=>{e.preventDefault();if(phash($('tPass').value)==='s2gn0lamct67'){unlockAll=true;store.set('unlock',true);renderHome()}else{$('pwMsg').textContent='✗ Сырсөз туура эмес';$('tPass').value='';$('tPass').focus()}}}
+  const cb=$('clearBtn');cb.onclick=()=>{if(cb.dataset.c){store.clear();solved.clear();helped.clear();unlockAll=false;renderHome();progress();$('chapters').querySelector('.teach').insertAdjacentHTML('beforeend','<b style="color:var(--ok)">✓ Маалыматтар тазаланды</b>')}else{cb.dataset.c=1;cb.textContent='⚠ Чынбы? Дагы бир жолу бас';setTimeout(()=>{if(cb.isConnected){cb.dataset.c='';cb.textContent='🗑 Маалыматтарды тазалоо'}},3000)}}}
+function phash(s){let a=5381,b=52711;for(const c of s){const x=c.codePointAt(0);a=(a*33^x)>>>0;b=(b*31+x)>>>0}return a.toString(36)+b.toString(36)}
+function progress(){$('progT').textContent=`⭐ ${solved.size} / ${MISSIONS.length}`;$('progB').style.width=solved.size/MISSIONS.length*100+'%'}
+function route(){
+  const m=location.hash.match(/^#m-(\d+)$/),i=m?+m[1]-1:-1
+  if(i>=0&&i<MISSIONS.length&&!locked(i))openMission(i)
+  else{S.tok++;$('work').hidden=true;$('home').hidden=false;$('homeBtn').hidden=true;renderHome();document.title='Python Бекжан менен'}
+  progress()}
+// ---------- миссия ----------
+function openMission(i){
+  S.m=i;const M=MISSIONS[i],C=CHAPTERS[M.ch]
+  $('home').hidden=true;$('work').hidden=false;$('homeBtn').hidden=false;document.title=M.name+' · Python Бекжан менен'
+  $('mTitle').textContent=`${M.icon} ${i+1}. ${M.name}`;$('mChap').textContent=C.icon+' '+C.name
+  $('mStory').textContent=M.story
+  $('lesson').innerHTML=`<b class="t">${C.icon} ${esc(C.name)} — кыскача</b><ul>${C.lesson.map(x=>`<li>${x}</li>`).join('')}</ul><pre>${esc(C.ex)}</pre>`
+  const code=store.get('code_'+i,'');$('lesson').hidden=!(code===''&&MISSIONS.findIndex(x=>x.ch===M.ch)===i)
+  S.ins=store.get('ins_'+i,[...M.ins]);S.prevDone=0;S.complete=solved.has(i);S.wasComplete=solved.has(i)
+  $('code').value=code;S.caret=1;S.boxes.clear();buildScene()
+  live(true)}
+function buildScene(){
+  $('scene').innerHTML=BG+`<div id="world"></div><div id="ring"></div><div id="heroBox">${HERO}</div><div id="lap"></div><div id="bub"></div><div id="boxes"></div>`
+  S.boxes.clear();const M=MISSIONS[S.m];try{S.wdraw=W[WMAP[S.m]]($('world'),M)}catch(e){console.error(e);S.wdraw=null}}
+function stAt(k){const r=S.res,ev=r.events,e=ev[k],R=r.R
+  let iter=0,loopDone=false;for(let i=k;i>=0;i--){const x=ev[i];if(x.kind==='for'||x.kind==='forend'){iter=x.iter;loopDone=x.kind==='forend';break}}
+  return{vars:new Map(e?e.vars:[]),lines:e&&R?lines(R.out.slice(0,e.so)):[],ins:e&&R?R.ins.slice(0,e.ni):[],e,evs:ev.slice(0,k+1),iter,loopDone,done:!!e&&e.kind==='end'}}
+function world(k,anim){if(S.wdraw)try{S.wdraw(stAt(k),anim)}catch(e){console.error(e)}}
+// ---------- выполнение ----------
+function execute(src,ins){
+  let R;try{R=new Run(src,3000)}catch(e){return{parseErr:e}}
+  const events=[],q=[...ins];let err=null,v,asked=0;const g=R.main()
+  try{for(;;){const r=g.next(v);v=undefined;if(r.done)break;const x=r.value;if(x.wait){asked++;v=q.length?q.shift():undefined;continue}events.push(x)}}
+  catch(e){err=e instanceof PyErr?e:new PyErr('Error',String(e&&e.message||e),0)}
+  return{R,events,err,asked,prog:R.prog}}
+function lineMap(prog){const m={};(function w(b){for(const s of b){if(s.t==='if'){s.br.forEach((x,k)=>{m[x.n]={t:k?'elif':'if',s,b:x,last:k===s.br.length-1&&!s.els};w(x.body)});if(s.els){m[s.els.n]={t:'else',s};w(s.els.body)}}else{m[s.n]={t:s.t,s};if(s.body)w(s.body)}}})(prog);return m}
+const caretLine=()=>$('code').value.slice(0,$('code').selectionStart).split('\n').length
+function live(first){
+  const src=$('code').value,caret=caretLine();S.caret=caret;S.lastSrc=src;editT=null
+  let res=execute(src,S.ins);S.typing=false;S.partial=false
+  if(res.parseErr){
+    const E=res.parseErr,cut=src.split('\n').slice(0,Math.max(0,(E.line||1)-1)).join('\n')
+    let p=execute(cut,S.ins);if(p.parseErr)p={events:[],R:null,asked:0,prog:[]}
+    S.typing=E.kind==='SyntaxError'||E.kind==='IndentationError'?E.line===caret||E.line===caret+1:false
+    res={...p,err:E,partial:true,errLine:E.line};S.partial=true}
+  else if(res.err)res.errLine=res.err.line
+  S.res=res;S.map=lineMap(res.prog||[]);S.byLine={}
+  for(const e of res.events)(S.byLine[e.n]||(S.byLine[e.n]=[])).push(e)
+  evalMission();renderAns();paint();helper();liveTag()
+  // проигрываем с текущей строки
+  const ev=res.events;let start=ev.findIndex(e=>e.n===caret)
+  if(start<0)start=ev.findIndex(e=>e.n>caret);if(start<0)start=Math.max(0,ev.length-1)
+  if(first)start=Math.max(0,ev.length-1)
+  play(start)}
+function liveTag(){const l=$('live'),r=S.res
+  if(S.typing){l.className='live wait';l.textContent='жазып жатасың…'}
+  else if(r.err){l.className='live err';l.textContent='ката бар'}
+  else{l.className='live';l.textContent='тирүү код'}}
+// ---------- миссия: проверка шагов ----------
+function buildR(src,res){
+  const last=res.events[res.events.length-1]
+  return{lines:lines(res.R?res.R.out:''),vars:new Map(last?last.vars:[]),feats:features(res.prog||[]),src,ins:S.ins,events:res.events}}
+function evalMission(){
+  const M=MISSIONS[S.m],src=$('code').value,res=S.res;let k=0
+  if(res.R&&!S.partial){const r=buildR(src,res);for(;k<M.steps.length;k++){let ok=false;try{ok=!!M.steps[k].c(r)}catch{}if(!ok)break}}
+  else k=Math.min(S.prevDone,M.steps.length)
+  S.done=k;S.testFail=null;S.complete=false
+  if(k===M.steps.length&&!res.err&&!S.partial){
+    for(const[inp,exp]of M.tests){let got
+      try{const o=runSilent(src,inp,20000);got=lines(o.out);if(o.left)got=null}catch{got=null}
+      if(!got||JSON.stringify(got)!==JSON.stringify(exp)){S.testFail={inp,exp,got};break}}
+    if(!S.testFail){S.complete=true;if(!solved.has(S.m)){solved.add(S.m);store.set('solved',[...solved]);progress()}}}
+  renderSteps()}
+function renderSteps(){
+  const M=MISSIONS[S.m]
+  $('steps').innerHTML=M.steps.map((s,i)=>`<li class="${i<S.done?'ok'+(i>=S.prevDone?' pop':''):i===S.done?'now':'later'}"><i>${i<S.done?'✓':i+1}</i><span>${esc(s.g)}</span></li>`).join('')
+  S.prevDone=S.done}
+// ---------- редактор ----------
+const HK=new Set(['if','elif','else','for','in','while','break','continue','pass','and','or','not','True','False','None'])
+function hlLine(s){
+  let o='',i=0,m
+  while(i<s.length){const r=s.slice(i)
+    if(m=/^#.*/.exec(r)){o+=`<span class="tk-c">${esc(m[0])}</span>`;break}
+    if(m=/^([fF]?)("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/.exec(r)){let t=esc(m[0]);if(m[1])t=t.replace(/\{[^}]*\}/g,x=>`<span class="tk-fb">${x}</span>`);o+=`<span class="tk-s">${t}</span>`;i+=m[0].length;continue}
+    if(m=/^\d+(\.\d+)?/.exec(r)){o+=`<span class="tk-n">${m[0]}</span>`;i+=m[0].length;continue}
+    if(m=/^[\p{L}_][\p{L}\p{N}_]*/u.exec(r)){const w=m[0],c=HK.has(w)?'k':(BUILTINS.includes(w)||STRM.includes(w))&&s[i+w.length]==='('?'b':'';o+=c?`<span class="tk-${c}">${esc(w)}</span>`:esc(w);i+=w.length;continue}
+    if(m=/^[-+*/%=<>!(),:.[\]]+/.exec(r)){o+=`<span class="tk-o">${esc(m[0])}</span>`;i+=m[0].length;continue}
+    o+=esc(s[i]);i++}
+  return o}
+function ann(n){
+  const r=S.res
+  if(r.errLine===n)return S.typing?['a-ty','✏ жазып жатасың…']:['a-er','⚠ ката — кеңешти кара']
+  if(S.partial&&n>=r.errLine)return null
+  const st=S.map[n];if(!st)return null
+  const all=S.byLine[n]||[],ex=all.filter(e=>e.kind!=='input'&&e.kind!=='forend')
+  if(!ex.length)return['a-no','· аткарылган жок']
+  const e=ex[ex.length-1],k=ex.length,x=k>1?`  ×${k}`:''
+  switch(e.kind){
+    case'assign':return['a-as',(all.some(z=>z.kind==='input')?'❓ ':'📦 ')+`${e.name} = ${repr(e.val)}${x}`]
+    case'print':return['a-pr',`💬 ${e.text}${x}`]
+    case'if':case'elif':case'while':{const y=ex.filter(z=>z.res).length;return k>1?['a-lp',`ооба ×${y} · жок ×${k-y}`]:e.res?['a-y','✓ ооба — ушул жакка']:['a-n','✗ жок — өтүп кетебиз']}
+    case'else':return['a-y','→ ушул жакка'+x]
+    case'for':return['a-lp',`🔁 ${e.total} айлана`]
+    case'expr':return['a-as','= '+e.chain[e.chain.length-1]]
+    default:return['a-as',e.kind]}}
+function paint(){
+  const L=$('code').value.split('\n'),r=S.res
+  $('hlIn').innerHTML=L.map((s,k)=>{const n=k+1,a=ann(n)
+    const cls=n===r.errLine?(S.typing?'typ':'err'):n===S.playLine?'play':n===S.caret?'cur':S.partial&&n>r.errLine?'dim':''
+    return`<div class="${cls}">${hlLine(s)}${a&&s.trim()?`<span class="ann ${a[0]}">${esc(a[1])}</span>`:''}</div>`}).join('')
+  $('gutIn').innerHTML=L.map((_,k)=>`<div class="gl${k+1===S.caret?' cur':''}${k+1===r.errLine&&!S.typing?' err':''}">${k+1}</div>`).join('')
+  sync()}
+function sync(){const c=$('code');$('hlIn').style.transform=`translate(${-c.scrollLeft}px,${-c.scrollTop}px)`;$('gutIn').style.transform=`translateY(${-c.scrollTop}px)`}
+function markPlay(n){S.playLine=n;const ds=$('hlIn').children;for(let k=0;k<ds.length;k++){const d=ds[k];d.classList.toggle('play',k+1===n&&!d.classList.contains('err'));if(k+1===n)d.classList.remove('cur');else if(k+1===S.caret&&!d.classList.contains('err')&&!d.classList.contains('typ'))d.classList.add('cur')}}
+// ---------- беркут: подсказки ----------
+const flow=a=>a.map(x=>`<code>${esc(x)}</code>`).join(' → ')
+function explain(n){
+  const raw=($('code').value.split('\n')[n-1]||'').trim()
+  if(!raw)return S.res.events.length?'Бош сап. Буйрук жаз — Бекжан аны дароо аткарат.':null
+  if(raw.startsWith('#'))return'Бул комментарий — адамдар үчүн эскертме. Python аны аттап өтөт.'
+  const st=S.map[n];if(!st)return null
+  const all=S.byLine[n]||[],ex=all.filter(e=>e.kind!=='input'&&e.kind!=='forend'),e=ex[ex.length-1],k=ex.length
+  const rep=k>1?` <i>Сап карусельдин ичинде — ${k} жолу аткарылды.</i>`:''
+  if(S.res.errLine===n)return null
+  if(!k){
+    if(S.res.err&&!S.typing&&n>S.res.errLine)return'Бекжан бул сапка жеткен жок: жогоруда ката бар, программа токтоп калды. Катаны оңдо — ал андан ары жүрөт.'
+    if(S.partial)return null
+    if(st.t==='else')return'<b>else</b> — запас жол. Бекжан бул жакка жогорку шарт «жок» болгондо гана барат. Азыр ал «ооба», ошондуктан бул жолду аттап өтөбүз. ❓ панелинде жоопту алмаштырып, текшерип көр!'
+    return'Бул сап азыр <b>аткарылган жок</b>: Бекжан айрылыштын башка жолу менен кетти. Бул жакка жетиш үчүн ❓ панелинде жоопту алмаштыр.'}
+  const s=st.s
+  switch(st.t){
+    case'assign':{
+      const inp=all.find(z=>z.kind==='input')
+      if(s.op!=='=')return`<b>${s.name}</b> сандыгындагы нерсени өзгөртөбүз: <b>${esc(repr(e.old))}</b> болчу, <b>${esc(repr(e.val))}</b> болду.`+rep
+      if(inp){const conv=s.e.t==='call'&&(s.e.f==='int'||s.e.f==='float')
+        return`Бекжан суроо берет${inp.prompt?': «'+esc(inp.prompt.trim())+'»':''}. Жооп текст болуп келди: <b>${esc(repr(inp.val))}</b>.`+(conv?` <code>${s.e.f}()</code> аны <b>${esc(repr(e.val))}</b> санына айлантат.`:' Бул текст (str) — эсептөө үчүн <code>int(input())</code> керек.')+` <b>${s.name}</b> сандыгына салабыз.`+rep}
+      if(s.e.t==='const')return(typeof s.e.v==='string'?`<b>«${esc(s.e.v)}»</b> текстин <b>${s.name}</b> сандыгына салабыз. Тырмакчалар Pythonго «бул текст» дейт.`:`<b>${esc(repr(s.e.v))}</b> маанисин <b>${s.name}</b> сандыгына салабыз 📦.`)+(e.old!==undefined?` Эски ${esc(repr(e.old))} мааниси алмашты.`:'')+rep
+      return`Адегенде эсептейбиз: ${flow(e.chain)}, анан жыйынтыкты <b>${s.name}</b> сандыгына салабыз.`+(e.old!==undefined?` Мурун анда ${esc(repr(e.old))} болчу.`:'')+rep}
+    case'expr':{
+      if(e.kind==='print'){const a=s.e.args||[],p=[]
+        if(a.some(x=>x.t==='name'))p.push('Бекжан сандыктын атын эмес, анын ичиндегисин айтат.')
+        if(a.some(x=>x.t==='bin'))p.push('Адегенде Python эсептейт, анан жоопту айтат.')
+        if(a.length>1)p.push('Үтүр бөлүктөрдүн ортосуна боштук коёт.')
+        if(!a.length)p.push('Бош print() — жөн гана бош сап.')
+        return`Бекжан айтат: <b>«${esc(e.text)}»</b>. `+p.join(' ')+rep}
+      return`Python эсептеди: ${flow(e.chain)}, бирок эч жерге салган жок жана айткан жок. Балким, <code>print(...)</code> керектир?`}
+    case'if':case'elif':case'while':return`Айрылыш 🔀: текшеребиз ${flow(e.chain)} → <b>${e.res?'ооба ✓':'жок ✗'}</b>. `+(e.res?'Демек, Бекжан ушул саптын астындагы блокко барат.':st.last?'Блокту аттап өтөбүз.':'Бул блокту аттап өтүп, кийинки жолду карайбыз.')+rep
+    case'else':return'Жогорудагы бардык шарттар «жок» болду — ошондуктан Бекжан <b>else</b> жолу менен барат.'+rep
+    case'for':{const v=ex.map(z=>repr(z.val));return`Карусель 🔁 <b>${e.total}</b> айлана. <b>${s.v}</b> кезеги менен: <code>${esc(v.slice(0,10).join(', '))}${v.length>10?', …':''}</code>. for астында жылдырылган саптар ар бир айланада кайталанат.`}
+    case'break':return'break — карусельден мөөнөтүнөн мурун чыгабыз.'
+    case'continue':return'continue — айлананын калганын аттап, дароо кийинкисин баштайбыз.'
+    case'pass':return'pass — «эч нерсе кылба». Бош орун толтургуч.'}
+  return null}
+function helper(){
+  const M=MISSIONS[S.m],r=S.res,out=[]
+  if(S.complete)out.push(helped.has(S.m)?`<div class="hb t"><b class="h">🧩 Миссия даяр код менен өтүлдү</b>Код кеңештен коюлду — мугалим муну көрөт. Ар бир сап эмне кыларын түшүн (анын үстүнө бас) жана кийинки миссияны өзүң аракет кыл!`:`<div class="hb w"><b class="h">🎉 Миссия аткарылды!</b>Азаматсың! Өзүң жасадың, код башка жооптор менен да иштейт.${S.m<MISSIONS.length-1?' <button class="red" id="nextM" style="margin-left:6px">Кийинки миссия →</button>':' Бардык миссияларды өттүң — сен чыныгы программистсиң!'}</div>`)
+  if(r.err){const e=r.err
+    if(S.typing)out.push(`<div class="hb t"><b class="h">✏️ ${e.line}-сап али бүтө элек</b>${esc(e.message)}.${e.hint?' '+esc(e.hint):''}</div>`)
+    else out.push(`<div class="hb e"><b class="h">⚠ ${e.line||'?'}-сапта ката</b>${esc(e.message)}.${e.hint?`<br>💡 ${esc(e.hint)}`:''}${e.kind==='EOFError'?'<br>➕ Төмөнкү ❓ панелине жооп кош.':''}</div>`)}
+  const x=explain(S.caret)
+  if(x)out.push(`<div class="hb n"><b class="h">${S.caret}-сап — эмне кылат</b>${x}</div>`)
+  else if(!$('code').value.trim())out.push(`<div class="hb n"><b class="h">Эмнеден баштоо керек</b>Миссиядагы 1-кадамды карап, биринчи сапты жаз. Жазып бүткөнүңдө Бекжан аны дароо аткарат.</div>`)
+  if(!S.complete){
+    if(S.done<M.steps.length){const st=M.steps[S.done]
+      out.push(`<div class="hb"><b class="h">Андан ары — ${M.steps.length} кадамдын ${S.done+1}-кадамы</b>${esc(st.g)}<div class="hint"><button id="hintB">💡 Кеңеш</button></div></div>`)}
+    else if(S.testFail){const f=S.testFail
+      out.push(`<div class="hb t"><b class="h">Дээрлик! Башка жооп менен текшер</b>Жооп <code>${esc(f.inp.join(', ')||'эч нерсе')}</code> болсо, <code>${esc(f.exp.join(' / '))}</code> чыгышы керек, ал эми <code>${esc(f.got?f.got.join(' / ')||'бош':'ката')}</code> чыгып жатат. Сыягы, жооп кодго түз жазылып калган — сандыктарды колдон.</div>`)}}
+  $('helpTxt').innerHTML=out.join('')
+  $('nextM')&&($('nextM').onclick=()=>location.hash='m-'+(S.m+2))
+  const hb=$('hintB');if(hb)hb.onclick=()=>{const st=M.steps[S.done];hb.parentNode.innerHTML=`<pre>${esc(st.h)}</pre>${solved.has(S.m)?'<button id="pasteH">Кодго коюу</button>':'<button id="pasteH" title="Миссия мугалим үчүн «даяр код менен» деп белгиленет">🧩 Даяр кодду коюу</button><small class="warn">Өзүң терип көр! Эгер коюп алсаң, мугалим 🧩 белгисин көрөт</small>'}`;$('pasteH').onclick=()=>pasteHint(st.h)}}
+function pasteHint(h){if(!solved.has(S.m)&&!helped.has(S.m)){helped.add(S.m);store.set('help',[...helped])}const t=$('code');let v=t.value.replace(/\s+$/,'');t.value=(v?v+'\n':'')+h;t.focus();t.setSelectionRange(t.value.length,t.value.length);onEdit()}
+// ---------- ответы на input ----------
+function renderAns(){
+  const r=S.res,n=Math.max(S.ins.length,r.asked||0),box=$('ans'),M=MISSIONS[S.m]
+  $('ansCard').hidden=!n&&!M.ins.length
+  const prompts=(r.events||[]).filter(e=>e.kind==='input').map(e=>e.prompt)
+  const focus=document.activeElement&&document.activeElement.dataset.ai
+  box.innerHTML=Array.from({length:n},(_,i)=>{const need=r.err&&r.err.kind==='EOFError'&&i>=S.ins.length,used=i<(r.asked||0)&&!need
+    return`<label class="af${used?' used':''}${need?' need':''}">${i+1}. ${esc((prompts[i]||'').trim()||'жооп')}<input data-ai="${i}" value="${esc(S.ins[i]??'')}" placeholder="${need?'жооп жаз':''}" autocomplete="off" spellcheck="false">${i>=M.ins.length?`<button data-rm="${i}" title="Алып салуу">✕</button>`:''}</label>`}).join('')+'<button id="addAns">➕ жооп</button>'
+  box.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.ai;while(S.ins.length<=i)S.ins.push('');S.ins[i]=inp.value;store.set('ins_'+S.m,S.ins);clearTimeout(S.t2);S.t2=setTimeout(()=>{live();const f=$('ans').querySelector(`[data-ai="${i}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},350)})
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.preventDefault();S.ins.splice(+b.dataset.rm,1);store.set('ins_'+S.m,S.ins);live()})
+  $('addAns').onclick=()=>{S.ins.push('');store.set('ins_'+S.m,S.ins);live();const f=$('ans').querySelector(`[data-ai="${S.ins.length-1}"]`);f&&f.focus()}
+  if(focus!=null){const f=box.querySelector(`[data-ai="${focus}"]`);f&&f.focus()}}
+// ---------- сцена ----------
+const hero=()=>$('heroBox')
+function pose(p){const h=hero();if(!h)return;h.classList.remove('talk','give','think','happy','wave','oops','dance');if(p)h.classList.add(...p.split(' '))}
+function lean(d){const h=hero();h.classList.toggle('lean-l',d==='l');h.classList.toggle('lean-r',d==='r')}
+function jump(){const h=hero();h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump')}
+function bubble(cls,html,anim=true){const b=$('bub');if(!html){b.hidden=true;return}b.hidden=false;b.className=cls+(anim?' in':'');b.innerHTML=html;if(anim){b.style.animation='none';void b.offsetWidth;b.style.animation=''}}
+function loopUI(on,txt){$('ring').classList.toggle('on',on);const l=$('lap');l.classList.toggle('on',on);if(txt)l.textContent=txt}
+function setBoxes(vars,hot,anim){
+  const B=$('boxes'),keep=new Set(vars.map(v=>v[0]))
+  for(const[k,el]of S.boxes)if(!keep.has(k)){el.remove();S.boxes.delete(k)}
+  for(const[k,v]of vars){let el=S.boxes.get(k)
+    if(!el){el=mk('div','box'+(anim?' new':''),`<span class="tag"></span><div class="chest"><div class="val"></div></div><span class="ty"></span>`);el.querySelector('.tag').textContent=k;B.append(el);S.boxes.set(k,el)}
+    const t=repr(v),ty=tname(v),ve=el.querySelector('.val')
+    if(ve.textContent!==t){ve.textContent=t;ve.title=t;if(anim&&k===hot){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
+    const te=el.querySelector('.ty');te.textContent=ty;te.className='ty t-'+ty
+    el.classList.toggle('hot',k===hot)}}
+function ensureBox(name){if(S.boxes.has(name))return;const el=mk('div','box new',`<span class="tag"></span><div class="chest"><div class="val"></div></div><span class="ty"></span>`);el.querySelector('.tag').textContent=name;$('boxes').append(el);S.boxes.set(name,el)}
+async function fly(text,toEl,D){
+  const sc=$('scene'),h=hero();if(!sc||!h||!toEl)return
+  const R0=sc.getBoundingClientRect(),hr=h.getBoundingClientRect(),br=toEl.getBoundingClientRect()
+  const t=mk('div','token');t.textContent=text.length>14?text.slice(0,13)+'…':text;sc.append(t)
+  const w=t.offsetWidth,hh=t.offsetHeight
+  const x0=hr.left-R0.left+hr.width*.72-w/2,y0=hr.top-R0.top+hr.height*.28,x1=br.left-R0.left+br.width/2-w/2,y1=br.top-R0.top+br.height/2-hh/2
+  const a=t.animate([{transform:`translate(${x0}px,${y0}px) scale(.5)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-60}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.9)`,opacity:1}],{duration:D,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'})
+  try{await a.finished}catch{}t.remove()}
+function typewriter(el,text,D,tok){return new Promise(res=>{let i=0;const step=Math.max(18,Math.min(60,D/Math.max(1,text.length)));const f=()=>{if(tok!==S.tok)return res();el.textContent=text.slice(0,++i);if(i<text.length)setTimeout(f,step);else res()};text?f():res()})}
+function renderOut(co,fresh){
+  const R=S.res.R,segs=R?R.con.slice(0,co):[]
+  let last=-1;if(fresh)for(let i=segs.length-1;i>=0;i--)if(segs[i].c==='out'){last=i;break}
+  $('out').innerHTML=segs.length?segs.map((g,i)=>g.c==='out'?(i===last?`<span class="new">${esc(g.s)}</span>`:esc(g.s)):`<span class="${g.c==='prompt'?'q':'a'}">${esc(g.s)}</span>`).join(''):'<span class="ph">Бекжан айткандын баары ушул жерде чыгат (print)</span>'
+  $('out').scrollTop=$('out').scrollHeight
+  const n=R?lines(R.out.slice(0,segs.reduce((s,g)=>s+(g.c==='out'?g.s.length:0),0))).length:0;$('outN').textContent=n?`саптар: ${n}`:''}
+function dots(){const ev=S.res.events,box=$('dots'),n=Math.min(ev.length,120)
+  if(box.children.length!==n+(S.res.err&&!S.typing?1:0)){box.innerHTML=ev.slice(0,n).map((e,k)=>`<i data-k="${k}" title="${e.n}-сап"></i>`).join('')+(S.res.err&&!S.typing?'<i class="e" data-k="-2" title="Ката"></i>':'');box.querySelectorAll('i').forEach(d=>d.onclick=()=>{const k=+d.dataset.k;if(k>=0)play(k,k)})}
+  ;[...box.children].forEach((d,k)=>{if(d.dataset.k==='-2')return;d.className=k<S.cur?'d':k===S.cur?'c':''})}
+function staticState(k){
+  const ev=S.res.events,e=ev[k]
+  setBoxes(e?e.vars:[],null,false);renderOut(e?e.co:0,false)
+  let lp=null;for(let i=k;i>=0;i--){if(ev[i].kind==='for'){lp=ev[i];break}if(ev[i].kind==='forend')break}
+  loopUI(!!lp,lp?`🔁 Айлана ${lp.iter} / ${lp.total}`:'');pose(null);lean(null);world(k,false)}
+async function act(e,k,tok){
+  S.cur=k;dots();markPlay(e.n);const D=SP[+$('spd').value];const ok=()=>tok===S.tok
+  pose(null);lean(null)
+  if(e.kind!=='assign')world(k,true)
+  switch(e.kind){
+    case'input':pose('think');bubble('ask',`<span class="lbl">Бекжан сурайт</span>${esc((e.prompt||'').trim()||'Эмне деп жооп бересиң?')}<br><span class="answ" style="animation-delay:${D*.35}ms">жооп: ${esc(repr(e.val))}</span>`);renderOut(e.co,false);await sleep(D*.9);break
+    case'assign':{pose('give');bubble('say',`<span class="lbl">${esc(e.name)} сандыгына салам</span><span class="say">${esc(e.chain.join(' → '))}</span>`)
+      if(e.isNew)ensureBox(e.name);await sleep(D*.15);if(!ok())return
+      await fly(repr(e.val),S.boxes.get(e.name),D*.6);if(!ok())return
+      setBoxes(e.vars,e.name,true);world(k,true);await sleep(D*.35);break}
+    case'print':{pose('talk');bubble('say','<span class="lbl">Бекжан айтат</span><span class="say"></span>');renderOut(e.co,true);await typewriter($('bub').querySelector('.say'),e.text,D*.55,tok);if(!ok())return;await sleep(D*.4);break}
+    case'if':case'elif':case'while':{pose('think');bubble('chk',`<span class="lbl">${e.kind==='while'?'Кайталайм, эгер':'Айрылыш — текшерем'}</span><div class="cond">${e.chain.map(x=>`<span>${esc(x)}</span>`).join('→')}</div>`);await sleep(D*.5);if(!ok())return
+      $('bub').insertAdjacentHTML('beforeend',` <span class="${e.res?'stampY':'stampN'}">${e.res?'ООБА ✓':'ЖОК ✗'}</span>`);pose(e.res?'happy':'oops');lean(e.res?'r':'l');if(e.res)jump();await sleep(D*.65);break}
+    case'else':bubble('chk','<span class="lbl">Болбосо</span>Бардык шарттар — «жок». else жолу менен барам <span class="stampY">→</span>');lean('r');await sleep(D*.75);break
+    case'for':setBoxes(e.vars,e.name,true);loopUI(true,`🔁 Айлана ${e.iter} / ${e.total}`);jump();bubble('lp',`<span class="lbl">Карусель — ${e.iter}/${e.total}-айлана</span><span class="say">${esc(e.name)} = ${esc(repr(e.val))}</span>`);await sleep(D*.75);break
+    case'forend':loopUI(false);bubble('lp',`<span class="lbl">Карусель токтоду</span>Айланалар: ${e.iter}`);await sleep(D*.55);break
+    case'end':renderOut(e.co,false);break
+    default:bubble('say',`<span class="lbl">${esc(e.kind)}</span>`);await sleep(D*.5)}
+  pose(null)}
+async function play(start,stop){
+  const tok=++S.tok,ev=S.res.events
+  if(!$('heroBox'))return
+  staticState(start-1)
+  if(!$('code').value.trim()){bubble('say','<span class="lbl">Бекжан</span>Салам! Мен Бекжанмын. Биринчи сапты жаз — мен аны дароо аткарам!');pose('wave');S.cur=-1;dots();markPlay(0);return}
+  const end=stop??ev.length-1
+  for(let k=Math.max(0,start);k<=end&&k<ev.length;k++){await act(ev[k],k,tok);if(tok!==S.tok)return}
+  markPlay(0)
+  if(stop!=null)return
+  const r=S.res
+  if(r.err&&S.typing){pose('think');bubble('ask','<span class="lbl">Бекжан күтүп жатат</span>✏️ Сапты жазып бүтүр — мен аны аткарам!')}
+  else if(r.err){pose('oops');bubble('bad',`<span class="lbl">Ой! ${r.err.line||'?'}-сап</span>${esc(r.err.message)}`);S.cur=ev.length;dots()}
+  else if(S.complete){pose('happy');hero().classList.add('dance');bubble('okb','<span class="lbl">Миссия аткарылды!</span>Ура! Колубуздан келди! 🎉');if(!S.wasComplete){S.wasComplete=true;confetti()}}
+  else{pose('wave');const ends=ev[ev.length-1];bubble('okb',`<span class="lbl">Даяр</span>Программа аткарылды ✓`+(MISSIONS[S.m].steps.length>S.done?' Андан ары эмне — бүркүттүн кеңешин кара.':''))}}
+function confetti(){const c=['#ffc21a','#d7192b','#1f3b73','#45c97f','#ff8a3d'];for(let i=0;i<50;i++){const d=mk('i','confetti');d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=1.2+Math.random()+'s';document.body.append(d);setTimeout(()=>d.remove(),2800)}}
+// ---------- ввод кода ----------
+const ta=$('code')
+let editT=null
+function onEdit(){store.set('code_'+S.m,ta.value);paintQuick();clearTimeout(editT);editT=setTimeout(()=>live(),380)}
+function paintQuick(){S.caret=caretLine();const L=ta.value.split('\n');$('hlIn').innerHTML=L.map((s,k)=>`<div class="${k+1===S.caret?'cur':''}">${hlLine(s)}</div>`).join('');$('gutIn').innerHTML=L.map((_,k)=>`<div class="gl${k+1===S.caret?' cur':''}">${k+1}</div>`).join('');sync()}
+function insert(s){ta.focus();const cut=s.indexOf('|'),txt=s.replace('|','');const a=ta.selectionStart
+  if(!document.execCommand('insertText',false,txt))ta.setRangeText(txt,ta.selectionStart,ta.selectionEnd,'end')
+  if(cut>=0){const p=a+cut;ta.setSelectionRange(p,p)}onEdit()}
+ta.addEventListener('keydown',e=>{
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=v.lastIndexOf('\n',a-1)+1,line=v.slice(ls,a)
+  if(e.key==='Tab'){e.preventDefault();if(e.shiftKey){const m=v.slice(ls).match(/^ {1,4}/);if(m){ta.setSelectionRange(ls,ls+m[0].length);insert('')}}else insert('    ');return}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();const ind=line.match(/^ */)[0];insert('\n'+ind+(/:\s*$/.test(line)?'    ':''));return}
+  if(e.key==='Backspace'&&a===b&&a>ls&&/^ +$/.test(line)&&line.length%4===0){e.preventDefault();ta.setSelectionRange(a-4,a);insert('');return}})
+ta.addEventListener('input',onEdit)
+function toast(t){let el=$('toast');if(!el){el=mk('div','toast');el.id='toast';document.body.append(el)}el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(S.tt);S.tt=setTimeout(()=>el.classList.remove('on'),2600)}
+ta.addEventListener('paste',e=>{e.preventDefault();toast('🦅 Даяр кодду коюуга болбойт — өзүң тер, ошондо эсиңде калат!')})
+ta.addEventListener('drop',e=>{e.preventDefault();toast('🦅 Кодду сүйрөп коюуга болбойт — өзүң тер!')})
+ta.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||e.inputType==='insertFromPasteAsQuotation'){e.preventDefault();toast('🦅 Даяр кодду коюуга болбойт — өзүң тер!')}})
+const noCopy=e=>{const sel=getSelection(),n=sel&&sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(el&&el.closest('.hint,.lesson,.dcode')){e.preventDefault();toast('🦅 Кеңештеги кодду көчүрүүгө болбойт — өзүң тер!')}}
+document.addEventListener('copy',noCopy);document.addEventListener('cut',noCopy)
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.hint pre,.lesson pre'))e.preventDefault()})
+ta.addEventListener('scroll',sync)
+let lastCaret=0
+const caretMoved=()=>{const c=caretLine();if(c===S.caret&&c===lastCaret)return;lastCaret=c;if(editT&&ta.value!==S.lastSrc){return}S.caret=c;paint();helper();const k=S.res.events.findIndex(e=>e.n===c);if(k>=0)play(k,k)}
+ta.addEventListener('click',()=>setTimeout(caretMoved,0))
+ta.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'||e.key==='PageUp'||e.key==='PageDown')caretMoved()})
+const KEYS=[['⇥ Tab','    '],['( )','(|)'],['" "','"|"'],[':',':'],['=',' = '],['==',' == '],['+',' + '],['−',' - '],['*',' * '],['//',' // '],['%',' % '],['<',' < '],['>',' > '],[',',', '],['print','print(|)',1],['input','input("|")',1],['int(input())','int(input("|"))',1],['if','if |:',1],['elif','elif |:',1],['else:','else:',1],['for','for i in range(|):',1],['⏎','\n']]
+$('keys').innerHTML=KEYS.map((k,i)=>`<button data-k="${i}" class="${k[2]?'kw':''}" type="button">${esc(k[0])}</button>`).join('')
+$('keys').querySelectorAll('button').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const k=KEYS[+b.dataset.k];if(k[1]==='\n'){const v=ta.value,a=ta.selectionStart,line=v.slice(v.lastIndexOf('\n',a-1)+1,a);insert('\n'+line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':''))}else insert(k[1])}})
+// ---------- кнопки ----------
+$('replay').onclick=()=>play(0)
+$('spd').value=store.get('spd',2);$('spd').oninput=()=>store.set('spd',+$('spd').value)
+$('lessonBtn').onclick=()=>{$('lesson').hidden=!$('lesson').hidden}
+const rc=$('resetCode');rc.onclick=()=>{if(rc.dataset.c){ta.value='';S.ins=[...MISSIONS[S.m].ins];store.set('ins_'+S.m,S.ins);S.prevDone=0;onEdit();rc.dataset.c='';rc.textContent='🧹 Кайра баштоо'}else{rc.dataset.c=1;rc.textContent='Чынбы? Код өчүп калат';setTimeout(()=>{rc.dataset.c='';rc.textContent='🧹 Кайра баштоо'},3000)}}
+$('homeBtn').onclick=$('logoBtn').onclick=()=>{location.hash=''}
+$('eagle').innerHTML=EAGLE;$('homeHero').innerHTML=HERO;$('homeHero').classList.add('wave');$('homeHero').style.aspectRatio='2/3'
+addEventListener('hashchange',route)
+route()
+}
+</script>
+<!--NICE_BOOT-->
+</body></html>
