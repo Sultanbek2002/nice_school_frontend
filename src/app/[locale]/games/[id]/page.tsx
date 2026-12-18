@@ -9,7 +9,7 @@ import GameScreenshots from "./GameScreenshots";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
 import { RelatedGameCard, RelatedSectionBlock } from "@/app/components/RelatedSection";
 import { pageMetadata, truncate, SITE_NAME } from "@/utils/seo";
-import { PLATFORM_INFO, formatFileSize, gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
+import { GAMEQUIZ_PAUSED, PLATFORM_INFO, formatFileSize, gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
 
 interface Game {
   ID: number;
@@ -254,10 +254,12 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
       {/* ── RELATED ── */}
       <div className="max-w-4xl mx-auto px-4">
         <RelatedSectionBlock title={t("otherGames")}>
-          <RelatedGameCard
-            game={{ title: t("gamequizTitle"), game_type: "WebGL", developer_name: "NICE School", thumbnail: "" }}
-            href="/gamequiz"
-          />
+          {!GAMEQUIZ_PAUSED && (
+            <RelatedGameCard
+              game={{ title: t("gamequizTitle"), game_type: "WebGL", developer_name: "NICE School", thumbnail: "" }}
+              href="/gamequiz"
+            />
+          )}
           {otherGames.map((g) => (
             <RelatedGameCard key={g.ID} game={g} href={`/games/${g.ID}`} />
           ))}

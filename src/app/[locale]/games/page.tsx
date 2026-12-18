@@ -4,10 +4,10 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
-import { gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
+import { gameKind, gameTypeLabel, safeExternalUrl, GAMEQUIZ_PAUSED } from "@/utils/games";
 import PlayerRoom from "./PlayerRoom";
 import ActivePlayers from "./ActivePlayers";
-import { getSession, loadSiteGames, onSessionChange, playHref, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
+import { getSession, loadSiteGames, onSessionChange, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
 
 interface Game {
   ID: number;
@@ -52,12 +52,13 @@ function GameAction({ game, href }: { game: any; href: string }) {
   const t = useTranslations("Games");
   const kind = gameKind(game.game_type);
   if (game.site) {
-    // a game of the site opens as its own page (/play/12), outside the locale routes
+    // a game of the site opens its page first, like the other games:
+    // description, instructions, screenshots and the «Play» button
     return (
-      <a href={game.playHref} className={ACTION_BUTTON}>
+      <Link href={href} className={ACTION_BUTTON}>
         <span>▶</span>
         {t("play")}
-      </a>
+      </Link>
     );
   }
   if (kind === "link") {
@@ -169,7 +170,6 @@ export default function GamesPage() {
     id: `play-${g.id}`,
     site: true,
     href: siteGameHref(g.id),
-    playHref: playHref(g.id),
     title: g.title,
     description: g.description || "",
     instructions: g.instructions || "",
@@ -194,7 +194,7 @@ export default function GamesPage() {
     description: t("gamequizDescription"),
     instructions: t("gamequizInstructions"),
   };
-  const allGames = [...siteGames, gamequizCard, ...games];
+  const allGames = GAMEQUIZ_PAUSED ? [...siteGames, ...games] : [...siteGames, gamequizCard, ...games];
   const q = search.trim().toLowerCase();
   const filtered = q
     ? allGames.filter(g =>

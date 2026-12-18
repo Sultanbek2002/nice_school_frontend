@@ -43,3 +43,7 @@ export const PLATFORM_INFO: Record<string, { label: string; logo: string }> = {
   android: { label: 'Android', logo: '/images/os/android.svg' },
   ios: { label: 'iOS', logo: '/images/os/apple.svg' },
 }
+
+// «Гонка кораблей» (GameQuiz) is paused: its card is hidden from the games
+// lists and its pages show a notice. Set to false to bring it back.
+export const GAMEQUIZ_PAUSED = true

@@ -157,6 +157,8 @@ function Bar({ value, total }: { value: number; total: number }) {
   );
 }
 
+const MINI_BUTTON = "shrink-0 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold";
+
 function MiniGame({ g, mine, action }: { g: SiteGame; mine?: MyGame; action: string }) {
   const t = useTranslations("Room");
   const done = !!mine && mine.total > 0 && mine.solved >= mine.total;
@@ -184,9 +186,17 @@ function MiniGame({ g, mine, action }: { g: SiteGame; mine?: MyGame; action: str
           <p className="text-[11px] text-slate-400 mt-0.5">{t("tasks", { n: g.task_count })}</p>
         )}
       </div>
-      <a href={playHref(g.id)} className="shrink-0 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold">
-        {action} ▶
-      </a>
+      {mine ? (
+        // a started game continues right where the student stopped
+        <a href={playHref(g.id)} className={MINI_BUTTON}>
+          {action} ▶
+        </a>
+      ) : (
+        // a new game opens its page first: description, instructions, screenshots
+        <Link href={siteGameHref(g.id)} className={MINI_BUTTON}>
+          {action} ▶
+        </Link>
+      )}
     </div>
   );
 }
