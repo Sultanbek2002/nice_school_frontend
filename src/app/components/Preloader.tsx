@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Snowfall from "./Winter/Snowfall";
 
 const DURATION = 2400;
 const R = 88;
@@ -76,6 +77,8 @@ export default function Preloader() {
           background: "radial-gradient(ellipse 55% 45% at 50% 50%, rgba(90,143,255,0.13) 0%, transparent 70%)",
           pointerEvents: "none",
         }} />
+
+        <Snowfall />
 
         {/* Emblem + rings */}
         <div style={{ position: "relative", width: 230, height: 230 }}>

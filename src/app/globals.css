@@ -129,3 +129,35 @@ html {
 .slick-dots li button:before {
   font-size: 11px !important;
 }
+
+/* ── Зимнее оформление (data-season ставит layout.tsx, см. utils/season.ts) ── */
+html[data-season='winter'] body {
+  background:
+    radial-gradient(1100px 620px at 82% -8%, #ffffff 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(180deg, #bfdbf2 0%, #d5e7f6 42%, #e6f1fa 100%);
+  background-attachment: fixed;
+}
+
+/* Курсор-снежинка: точка нажатия — центр. Поля ввода и особые курсоры (запрет, перетаскивание) не трогаем. */
+html[data-snow],
+html[data-snow] .cursor-default {
+  cursor: url('/images/cursor/snowflake.svg') 15 15, auto;
+}
+
+html[data-snow] :is(a[href], button:not(:disabled), [role='button'], summary, select, label[for]):not([class*='cursor-']),
+html[data-snow] .cursor-pointer:not(:disabled) {
+  cursor: url('/images/cursor/snowflake-link.svg') 17 17, pointer;
+}
+
+@keyframes winter-smoke {
+  0%, 100% { transform: translateX(0); opacity: 0.75; }
+  50% { transform: translateX(4px); opacity: 0.4; }
+}
+
+.winter-smoke {
+  animation: winter-smoke 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-smoke { animation: none; }
+}

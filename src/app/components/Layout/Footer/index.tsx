@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import Logo from '../Header/Logo'
 import { Icon } from '@iconify/react'
+import { WinterLandscape } from '../../Winter/SnowDecor'
+import { useSnow, useWinter } from '../../Winter/SeasonProvider'
 
 interface FooterProps {
   data?: any
@@ -20,6 +22,8 @@ const SOCIALS = [
 
 const Footer: React.FC<FooterProps> = ({ data, navLinks = [] }) => {
   const t = useTranslations('Footer')
+  const winter = useWinter()
+  const [snowOn, toggleSnow] = useSnow()
   const school = data || {}
   const FIXED_LINKS = [
     { label: t('nav.rating'),      href: '/rating' },
@@ -37,7 +41,12 @@ const Footer: React.FC<FooterProps> = ({ data, navLinks = [] }) => {
   const extraLinks = hasExtra ? allNavLinks.slice(7) : []
 
   return (
-    <footer className="border-t border-primary/10" style={{ background: 'linear-gradient(180deg,#e8f5ef 0%,#daf0e4 100%)' }}>
+    <>
+    <WinterLandscape />
+    <footer
+      className={winter ? '' : 'border-t border-primary/10'}
+      style={{ background: winter ? 'linear-gradient(180deg,#f1f7fd 0%,#dbe9f6 100%)' : 'linear-gradient(180deg,#e8f5ef 0%,#daf0e4 100%)' }}
+    >
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
 
@@ -165,7 +174,17 @@ const Footer: React.FC<FooterProps> = ({ data, navLinks = [] }) => {
           <p className="text-black/35 text-xs">
             {t('copyright', { year: new Date().getFullYear() })}
           </p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
+            {winter && (
+              <button
+                type="button"
+                onClick={toggleSnow}
+                className="inline-flex items-center gap-1 text-black/60 hover:text-primary text-xs transition-colors cursor-pointer"
+              >
+                <Icon icon="solar:snowflake-linear" width={14} />
+                {snowOn ? t('snowOff') : t('snowOn')}
+              </button>
+            )}
             <Link href="/privacy" className="text-black/35 hover:text-primary text-xs transition-colors">
               {t('privacyPolicy')}
             </Link>
@@ -176,6 +195,7 @@ const Footer: React.FC<FooterProps> = ({ data, navLinks = [] }) => {
         </div>
       </div>
     </footer>
+    </>
   )
 }
 

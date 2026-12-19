@@ -7,6 +7,7 @@ import Logo from './Logo'
 import HeaderLink from './Navigation/HeaderLink'
 import MobileHeaderLink from './Navigation/MobileHeaderLink'
 import LanguageSwitcher from './LanguageSwitcher'
+import { HeaderSnow } from '../../Winter/SnowDecor'
 import { Link, useRouter } from '@/i18n/navigation'
 import { HeaderType } from '@/app/types/menu'
 import Signin from '../../Auth/SignIn/Signin'
@@ -167,6 +168,7 @@ const Header: React.FC<HeaderProps> = ({ navData, contactData }) => {
           sticky ? "py-2" : "py-4"
         }`}
       >
+        <HeaderSnow />
         <div className="w-full px-4 pr-5">
           <div className="flex items-center">
             <div className="flex-shrink-0">

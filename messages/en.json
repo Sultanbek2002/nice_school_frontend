@@ -29,6 +29,8 @@
     "ourSocials": "Follow us"
   },
   "Footer": {
+    "snowOff": "Turn snow off",
+    "snowOn": "Turn snow on",
     "nav": {
       "rating": "Rating",
       "olympiad": "Olympiad",

@@ -9,6 +9,9 @@ import { Icon } from '@iconify/react'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
 import { fixImageUrl } from '@/utils/apiData'
+import Snowfall from '@/app/components/Winter/Snowfall'
+import { PhotoSnowCap } from '@/app/components/Winter/SnowDecor'
+import { useWinter } from '@/app/components/Winter/SeasonProvider'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const MD = motion.div as any
@@ -52,6 +55,7 @@ function getCourseSlug(title: string): string {
 
 const Hero: React.FC<HeroProps> = ({ bannerData, courses = [], contactData }) => {
   const t = useTranslations('Hero')
+  const winter = useWinter()
   const [mounted, setMounted] = useState(false)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -188,8 +192,8 @@ const Hero: React.FC<HeroProps> = ({ bannerData, courses = [], contactData }) =>
         <div className="absolute -bottom-20 -right-20 w-[350px] h-[350px] rounded-full bg-secondary/8 blur-[90px]" />
       </div>
 
-      {/* 3D частицы */}
-      {mounted && (
+      {/* 3D частицы (зимой вместо них идёт снег) */}
+      {mounted && !winter && (
         <div className="absolute inset-0 z-0">
           <FloatingParticles />
         </div>
@@ -336,8 +340,10 @@ const Hero: React.FC<HeroProps> = ({ bannerData, courses = [], contactData }) =>
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
+                  <Snowfall />
                 </div>
               </div>
+              <div className="absolute inset-x-0 top-0 z-10"><PhotoSnowCap /></div>
               <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3/4 h-12 pointer-events-none"
                 style={{ background: 'radial-gradient(ellipse, rgba(23,165,137,0.3), transparent 70%)', filter: 'blur(8px)' }}
               />

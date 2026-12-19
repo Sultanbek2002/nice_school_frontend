@@ -9,7 +9,10 @@ import Preloader from '@/app/components/Preloader'
 import RouteLoader from '@/app/components/RouteLoader'
 import SupportWidget from '@/app/components/SupportWidget'
 import VisitTracker from '@/app/components/VisitTracker'
+import { SeasonProvider } from '@/app/components/Winter/SeasonProvider'
+import Snowfall from '@/app/components/Winter/Snowfall'
 import { getSiteStructure } from '@/utils/apiData'
+import { isWinter } from '@/utils/season'
 
 // /test/** (Live Test) and /gamequiz/{join,host,play}/** (live WS sessions)
 // live outside the [locale] segment on purpose — this root layout wraps both
@@ -76,6 +79,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale()
   const messages = await getMessages()
+  const winter = isWinter()
 
   let navLinks: { label: string; href: string }[] = [];
   let schoolInfo = null;
@@ -97,17 +101,20 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} data-season={winter ? 'winter' : undefined} suppressHydrationWarning>
       <body className={`${spaceGrotesk.variable} ${manrope.variable} font-[family-name:var(--font-body)]`}>
       <NextIntlClientProvider locale={locale} messages={messages}>
+      <SeasonProvider winter={winter}>
         {/* Ambient blobs */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
           <div
             className="absolute animate-drift"
             style={{
               width: 540, height: 540, borderRadius: '50%',
-              background: 'radial-gradient(circle at 32% 30%, #4bc4ac, #17a589 55%, #0b6f5d)',
-              filter: 'blur(8px)', opacity: 0.22,
+              background: winter
+                ? 'radial-gradient(circle at 32% 30%, #ffffff, #a8d8ee 55%, #7fb4dc)'
+                : 'radial-gradient(circle at 32% 30%, #4bc4ac, #17a589 55%, #0b6f5d)',
+              filter: winter ? 'blur(40px)' : 'blur(8px)', opacity: winter ? 0.5 : 0.22,
               top: '10%', left: '-8%',
             }}
           />
@@ -115,12 +122,17 @@ export default async function RootLayout({
             className="absolute animate-drift-reverse"
             style={{
               width: 440, height: 440, borderRadius: '50%',
-              background: 'radial-gradient(circle at 35% 30%, #6f96c2, #123a5e 60%, #0c2d48)',
-              filter: 'blur(10px)', opacity: 0.18,
+              background: winter
+                ? 'radial-gradient(circle at 35% 30%, #d9f3ee, #8fcfd0 60%, #6fa9d0)'
+                : 'radial-gradient(circle at 35% 30%, #6f96c2, #123a5e 60%, #0c2d48)',
+              filter: winter ? 'blur(44px)' : 'blur(10px)', opacity: winter ? 0.4 : 0.18,
               top: '5%', right: '-6%',
             }}
           />
         </div>
+
+        {/* Снегопад — за содержимым, чтобы не мешал читать */}
+        <Snowfall mode="page" />
 
         <div className="relative z-10">
           <Preloader />
@@ -131,6 +143,7 @@ export default async function RootLayout({
             {children}
           </SiteChrome>
         </div>
+      </SeasonProvider>
       </NextIntlClientProvider>
       </body>
     </html>
