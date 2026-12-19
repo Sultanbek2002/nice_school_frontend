@@ -11,6 +11,7 @@ import SupportWidget from '@/app/components/SupportWidget'
 import VisitTracker from '@/app/components/VisitTracker'
 import { SeasonProvider } from '@/app/components/Winter/SeasonProvider'
 import Snowfall from '@/app/components/Winter/Snowfall'
+import SnowTrail from '@/app/components/Winter/SnowTrail'
 import { getSiteStructure } from '@/utils/apiData'
 import { isWinter } from '@/utils/season'
 
@@ -133,6 +134,7 @@ export default async function RootLayout({
 
         {/* Снегопад — за содержимым, чтобы не мешал читать */}
         <Snowfall mode="page" />
+        <SnowTrail />
 
         <div className="relative z-10">
           <Preloader />

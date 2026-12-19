@@ -42,7 +42,7 @@ function formatDate(d: string, locale: string) {
 }
 
 const ACTION_BUTTON =
-  "mt-auto w-full py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-2xl font-bold text-sm text-center transition-colors shadow-md shadow-teal-100 active:scale-95 duration-150 flex items-center justify-center gap-2";
+  "relative z-10 mt-auto w-full py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-2xl font-bold text-sm text-center transition-colors shadow-md shadow-teal-100 active:scale-95 duration-150 flex items-center justify-center gap-2";
 
 // The card's main button: open the player page or go to the external site.
 // A downloadable game always goes to its own page first — the visitor picks
@@ -93,7 +93,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
   const locale = useLocale();
   const Go = Link;
   return (
-    <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col">
+    <div className="frost-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col">
       <Go href={href} className="relative block h-52 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
         {game.thumbnail ? (
           <img src={fixImageUrl(game.thumbnail, '')} alt={game.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -101,7 +101,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
           <div className="w-full h-full flex items-center justify-center">
           </div>
         )}
-        <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wider">
+        <span className="absolute z-10 top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wider">
           {gameTypeLabel(game.game_type, t)}
         </span>
         {game.developer_avatar ? (
@@ -112,7 +112,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
           </div>
         )}
         {game.progress && (
-          <span className="absolute top-3 right-3 bg-teal-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
+          <span className="absolute z-10 top-3 right-3 bg-teal-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
             ✓ {game.progress.solved} / {game.progress.total}
           </span>
         )}

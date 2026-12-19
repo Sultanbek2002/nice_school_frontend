@@ -76,7 +76,7 @@ const CourseComponent: React.FC<CoursesProps> = ({ data, title }) => {
                         return (
                             <div
                                 key={i}
-                                className='group bg-white shadow-sm hover:shadow-2xl rounded-[2rem] overflow-hidden border border-gray-100 transition-all duration-500 flex flex-col h-full'
+                                className='frost-card group bg-white shadow-sm hover:shadow-2xl hover:-translate-y-1 rounded-[2rem] overflow-hidden border border-gray-100 transition-all duration-500 flex flex-col h-full'
                             >
                                 {/* Изображение курса с маленьким отступом */}
                                 <div className='p-2 pb-0'>

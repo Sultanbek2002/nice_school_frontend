@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useSyncExternalStore } from 'react'
+import { usePathname } from 'next/navigation'
 
 const SeasonContext = createContext(false)
 
@@ -10,6 +11,9 @@ export function SeasonProvider({ winter, children }: { winter: boolean; children
 
 /** Зима ли сейчас (решает сервер, см. utils/season.ts). */
 export const useWinter = () => useContext(SeasonContext)
+
+/** Тесты и викторины: там ничего не должно отвлекать. */
+export const useFocusRoute = () => /^\/(test|gamequiz)(\/|$)/.test(usePathname() || '')
 
 // Посетитель может выключить падающий снег — выбор хранится в его браузере.
 const KEY = 'nice-snow-off'

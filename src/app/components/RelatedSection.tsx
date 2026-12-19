@@ -10,7 +10,7 @@ export function RelatedCourseCard({ course }: { course: any }) {
   const t = useTranslations("Related");
   const slug = (course._slug ?? makeSlug(course.title));
   return (
-    <Link href={`/courses/${slug}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
+    <Link href={`/courses/${slug}`} className="frost-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
       <div className="relative h-40 overflow-hidden bg-slate-100">
         {course.mainImage ? (
           <Image src={course.mainImage} alt={course.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -55,7 +55,7 @@ export function RelatedTeacherCard({ teacher }: { teacher: any }) {
 export function RelatedGameCard({ game, href }: { game: any; href: string }) {
   const t = useTranslations("Games");
   return (
-    <Link href={href} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
+    <Link href={href} className="frost-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
       <div className="relative h-36 bg-slate-100 overflow-hidden">
         {game.thumbnail ? (
           <Image src={game.thumbnail} alt={game.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />

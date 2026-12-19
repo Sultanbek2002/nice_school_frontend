@@ -129,7 +129,7 @@ const Courses: React.FC<CoursesProps> = ({ courses = [] }) => {
                   className="px-3 h-full"
                 >
                   <TiltCard className="h-full">
-                    <div className="glass-card group p-3 hover:shadow-2xl hover:shadow-primary/15 rounded-[2rem] h-full transition-all duration-500 flex flex-col hover:-translate-y-1">
+                    <div className="frost-card glass-card group p-3 hover:shadow-2xl hover:shadow-primary/15 rounded-[2rem] h-full transition-all duration-500 flex flex-col hover:-translate-y-1">
 
                       {/* Изображение */}
                       <div className="relative h-60 w-full rounded-[1.5rem] overflow-hidden">
@@ -144,7 +144,7 @@ const Courses: React.FC<CoursesProps> = ({ courses = [] }) => {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 
                         {/* Бейдж возраста — glassmorphism */}
-                        <div className="absolute right-4 top-4 bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl px-3 py-1.5 shadow-lg">
+                        <div className="absolute z-10 right-4 top-4 bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl px-3 py-1.5 shadow-lg">
                           <p className="text-white text-xs font-black uppercase tracking-wider">
                             {t('ageFrom', { age: item.targetAud })}
                           </p>
@@ -152,7 +152,7 @@ const Courses: React.FC<CoursesProps> = ({ courses = [] }) => {
 
                         {/* Активный бейдж */}
                         {item.isPublic && (
-                          <div className="absolute left-4 top-4 bg-green-500/20 backdrop-blur-md border border-green-400/30 rounded-2xl px-3 py-1.5">
+                          <div className="absolute z-10 left-4 top-4 bg-green-500/20 backdrop-blur-md border border-green-400/30 rounded-2xl px-3 py-1.5">
                             <div className="flex items-center gap-1.5">
                               <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
                               <p className="text-green-300 text-[10px] font-black uppercase tracking-wider">{t('active')}</p>
@@ -198,7 +198,7 @@ const Courses: React.FC<CoursesProps> = ({ courses = [] }) => {
                         {/* Кнопка с shimmer */}
                         <Link
                           href={detailUrl}
-                          className="relative mt-auto w-full py-3.5 bg-primary/5 border border-primary/20 text-primary font-bold rounded-2xl text-center group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-lg group-hover:shadow-primary/20 transition-all duration-400 block text-sm overflow-hidden"
+                          className="relative z-10 mt-auto w-full py-3.5 bg-primary/5 border border-primary/20 text-primary font-bold rounded-2xl text-center group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-lg group-hover:shadow-primary/20 transition-all duration-400 block text-sm overflow-hidden"
                         >
                           <span className="relative z-10">{t('fullInfo')}</span>
                           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" />
