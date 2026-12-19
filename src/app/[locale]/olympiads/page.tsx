@@ -325,6 +325,7 @@ export default function OlympiadsPage() {
                         src={item.image_url || "/images/courses/placeholder.png"}
                         alt={item.title}
                         fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-700 hover:scale-105"
                       />
                       <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.5) 100%)" }} />

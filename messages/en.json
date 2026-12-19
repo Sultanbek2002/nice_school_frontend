@@ -76,6 +76,10 @@
     "detailsSoon": "Details coming soon."
   },
   "Courses": {
+    "pageSubtitle": "Pick the course that suits you: programme, duration and the skills students gain.",
+    "emptyTitle": "The course list is coming soon",
+    "emptyText": "We are updating our programmes. Leave a request and we will tell you which groups are open now.",
+    "emptyAction": "Contact the school",
     "searchPlaceholder": "Search by title or skills...",
     "noResults": "Nothing found for “{query}”",
     "ageFrom": "Ages {age}+",
@@ -315,6 +319,8 @@
   "Meta": {
     "aboutTitle": "About the school",
     "aboutDescription": "History, mission, study programs, campus and admission at NICE International School in Osh. Find out why families choose us.",
+    "coursesTitle": "All courses",
+    "coursesDescription": "Courses at NICE International School in Osh: programming, languages, mathematics and exam preparation. Programme, duration and age.",
     "gamesTitle": "Educational games",
     "gamesDescription": "Educational games from NICE International School: practice your knowledge in a playful way, right in the browser.",
     "managementTitle": "School leadership",

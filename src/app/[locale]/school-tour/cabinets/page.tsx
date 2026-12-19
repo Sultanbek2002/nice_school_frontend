@@ -5,6 +5,7 @@ import type { MotionValue } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { GO_API_URL } from "@/utils/apiData";
+import { imgUrl } from "@/utils/imageLoader";
 
 const MD   = motion.div    as any;
 const MP   = motion.p      as any;
@@ -97,7 +98,7 @@ function CabinetModal({ cabinet, onClose }: { cabinet: Cabinet; onClose: () => v
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={cabinet.photo}
+            src={imgUrl(cabinet.photo, 828)}
             alt={cabinet.name}
             className="absolute inset-0 w-full h-full object-cover"
             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
@@ -246,7 +247,7 @@ export default function CabinetsPage() {
               {facadePhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={facadePhoto}
+                  src={imgUrl(facadePhoto, 1920)}
                   alt={t("facadeAlt")}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   draggable={false}
@@ -261,7 +262,7 @@ export default function CabinetsPage() {
               {interiorPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={interiorPhoto}
+                  src={imgUrl(interiorPhoto, 1920)}
                   alt={t("interiorAlt")}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   draggable={false}

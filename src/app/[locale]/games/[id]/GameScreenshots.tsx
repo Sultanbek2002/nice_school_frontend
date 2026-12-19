@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { imgUrl } from "@/utils/imageLoader";
 
 export default function GameScreenshots({ images, title }: { images: string[]; title: string }) {
   const t = useTranslations("Games");
@@ -40,7 +41,7 @@ export default function GameScreenshots({ images, title }: { images: string[]; t
             className="group relative aspect-video overflow-hidden rounded-xl border bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-400"
           >
             <img
-              src={src}
+              src={imgUrl(src, 640)}
               alt={`${title} — ${i + 1}`}
               loading="lazy"
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

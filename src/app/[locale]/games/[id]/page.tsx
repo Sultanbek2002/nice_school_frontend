@@ -8,6 +8,7 @@ import GameDownloads, { type GameDownload } from "./GameDownloads";
 import GameScreenshots from "./GameScreenshots";
 import ExpandableText from "../ExpandableText";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
+import { imgUrl } from "@/utils/imageLoader";
 import { RelatedGameCard, RelatedSectionBlock } from "@/app/components/RelatedSection";
 import { pageMetadata, truncate, SITE_NAME } from "@/utils/seo";
 import { GAMEQUIZ_PAUSED, PLATFORM_INFO, formatFileSize, gameKind, gameTypeLabel, safeExternalUrl } from "@/utils/games";
@@ -106,7 +107,7 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
         ) : (
           <div className="relative w-full min-h-[420px] flex flex-col items-center justify-center text-center px-4 py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 overflow-hidden">
             {game.thumbnail && (
-              <img src={fixImageUrl(game.thumbnail, '')} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
+              <img src={imgUrl(game.thumbnail, 384)} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
             )}
             <div className="relative">
               <div className="text-6xl mb-4">{kind === "link" ? "🔗" : "📦"}</div>
@@ -191,7 +192,7 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">{t("developer")}</p>
               <div className="flex items-center gap-3">
                 {game.developer_avatar ? (
-                  <img src={fixImageUrl(game.developer_avatar, '')} alt={game.developer_name} className="w-12 h-12 rounded-full object-cover border" />
+                  <img src={imgUrl(game.developer_avatar, 96)} alt={game.developer_name} className="w-12 h-12 rounded-full object-cover border" />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center flex-shrink-0">
                     <span className="text-white font-bold text-lg">

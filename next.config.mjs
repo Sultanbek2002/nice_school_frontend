@@ -24,43 +24,13 @@ const nextConfig = {
       },
     ]
   },
+  // Картинки уменьшает backend, а не Next.js — почему, см. utils/imageLoader.ts.
+  // Те же ширины разрешены в backend/internal/handlers/image_resize.go.
   images: {
-    remotePatterns: [
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '8080',
-        pathname: '/uploads/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '172.**',
-        port: '8080',
-        pathname: '/uploads/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '192.168.**',
-        port: '8080',
-        pathname: '/uploads/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '10.**',
-        port: '8080',
-        pathname: '/uploads/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'i.pravatar.cc',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '**',
-        pathname: '/**',
-      },
-    ],
+    loader: 'custom',
+    loaderFile: './src/utils/imageLoader.ts',
+    imageSizes: [96, 256, 384],
+    deviceSizes: [640, 828, 1200, 1920],
   },
 }
 

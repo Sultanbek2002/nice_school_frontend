@@ -95,6 +95,7 @@ const BestStudents: React.FC<BestStudentsProps> = ({ data, title }) => {
                     src={item.photo || '/images/mentor/placeholder.webp'}
                     alt={item.fullName || t('studentAlt')}
                     fill
+                    sizes="144px"
                     className='object-cover transition-transform duration-700 group-hover:scale-110'
                   />
                 </div>

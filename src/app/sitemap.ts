@@ -72,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           if (block.type === 'teachers_grid' && item?.fullName) {
             add(`/mentors/${teacherSlug(item.fullName)}`, { priority: 0.6, changeFrequency: 'monthly' })
           } else if (block.type === 'courses_grid' && item?.title) {
+            add('/courses', { priority: 0.8, changeFrequency: 'weekly' })
             add(`/courses/${teacherSlug(item.title)}`, { priority: 0.7, changeFrequency: 'monthly' })
           }
         }

@@ -86,7 +86,7 @@ export default function ManagementPage() {
               {/* Фото */}
               <div className="relative aspect-[4/5] w-full overflow-hidden lg:aspect-auto" style={{ background: 'linear-gradient(135deg,#d7f5e6 0%,#a8e6c8 100%)' }}>
                 {director.photo ? (
-                  <Image src={director.photo} alt={director.name} fill className="object-cover" />
+                  <Image src={director.photo} alt={director.name} fill sizes="(max-width: 1024px) 100vw, 400px" className="object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     <Icon icon="solar:user-bold-duotone" className="text-8xl opacity-30" style={{ color: '#10a870' }} />
@@ -168,7 +168,7 @@ export default function ManagementPage() {
               <article key={person.ID} className="group overflow-hidden rounded-3xl bg-white shadow-[0_10px_40px_-15px_rgba(16,168,112,0.35)] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_60px_-20px_rgba(16,168,112,0.5)]">
                 <div className="relative aspect-[4/5] w-full overflow-hidden" style={{ background: 'linear-gradient(135deg,#d7f5e6 0%,#a8e6c8 100%)' }}>
                   {person.photo ? (
-                    <Image src={person.photo} alt={person.name || t('staffFallback')} fill className="object-cover transition duration-500 group-hover:scale-105" />
+                    <Image src={person.photo} alt={person.name || t('staffFallback')} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
                   ) : (
                     <div className="flex h-full items-center justify-center">
                       <Icon icon="solar:user-bold-duotone" className="text-6xl opacity-30" style={{ color: '#10a870' }} />

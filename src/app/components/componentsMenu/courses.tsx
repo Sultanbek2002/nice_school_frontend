@@ -81,12 +81,19 @@ const CourseComponent: React.FC<CoursesProps> = ({ data, title }) => {
                                 {/* Изображение курса с маленьким отступом */}
                                 <div className='p-2 pb-0'>
                                     <div className='relative h-56 w-full rounded-[2rem] overflow-hidden shadow-inner'>
-                                        <Image
-                                            src={item.mainImage || '/images/courses/placeholder.png'}
-                                            alt={item.title}
-                                            fill
-                                            className='object-cover transition-transform duration-700 group-hover:scale-110'
-                                        />
+                                        {item.mainImage ? (
+                                            <Image
+                                                src={item.mainImage}
+                                                alt={item.title}
+                                                fill
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                className='object-cover transition-transform duration-700 group-hover:scale-110'
+                                            />
+                                        ) : (
+                                            <div className='absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/15 to-primary/5'>
+                                                <Icon icon='solar:book-bold' className='text-primary/40' width={56} />
+                                            </div>
+                                        )}
 
                                         <div className='absolute bottom-3 left-3 bg-white/80 backdrop-blur-md px-3 py-1 rounded-xl shadow-sm'>
                                             <p className='text-midnight_text text-[10px] font-bold uppercase tracking-tight'>

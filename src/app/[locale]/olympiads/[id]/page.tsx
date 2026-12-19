@@ -678,7 +678,7 @@ export default function OlympiadDetailPage({ params }: { params: Promise<{ id: s
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-14">
                     <div className="lg:col-span-5 relative aspect-video lg:aspect-square w-full rounded-[2.5rem] overflow-hidden shadow-2xl shadow-violet-200/50 border-4 border-white">
-                        <Image src={olympiad.image_url || "/images/courses/placeholder.png"} alt={olympiad.title} fill className="object-cover" />
+                        <Image src={olympiad.image_url || "/images/courses/placeholder.png"} alt={olympiad.title} fill sizes="(max-width: 1024px) 100vw, 42vw" className="object-cover" />
                         <div className="absolute inset-0" style={{ background:"linear-gradient(to bottom,transparent 50%,rgba(0,0,0,0.35) 100%)" }} />
                         <div className="absolute bottom-5 left-5 px-4 py-2 rounded-2xl backdrop-blur-md text-white text-xs font-black uppercase tracking-wider" style={{ background:"rgba(124,58,237,0.75)" }}>{enumLabel(tEnums, olympiad.subject)}</div>
                     </div>

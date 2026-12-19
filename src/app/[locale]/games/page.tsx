@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
-import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
+import { GO_API_URL } from "@/utils/apiData";
+import { imgUrl } from "@/utils/imageLoader";
 import { gameKind, gameTypeLabel, safeExternalUrl, GAMEQUIZ_PAUSED } from "@/utils/games";
 import PlayerRoom from "./PlayerRoom";
 import ActivePlayers from "./ActivePlayers";
@@ -96,7 +97,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
     <div className="frost-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col">
       <Go href={href} className="relative block h-52 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
         {game.thumbnail ? (
-          <img src={fixImageUrl(game.thumbnail, '')} alt={game.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img src={imgUrl(game.thumbnail, 640)} alt={game.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
           </div>
@@ -105,7 +106,7 @@ function GameCard({ game, href }: { game: any; href: string }) {
           {gameTypeLabel(game.game_type, t)}
         </span>
         {game.developer_avatar ? (
-          <img src={fixImageUrl(game.developer_avatar, '')} alt={game.developer_name} className="absolute bottom-3 right-3 w-10 h-10 rounded-full border-2 border-white shadow-lg object-cover" />
+          <img src={imgUrl(game.developer_avatar, 96)} alt={game.developer_name} loading="lazy" className="absolute bottom-3 right-3 w-10 h-10 rounded-full border-2 border-white shadow-lg object-cover" />
         ) : (
           <div className="absolute bottom-3 right-3 w-10 h-10 rounded-full border-2 border-white shadow-lg bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center">
             <span className="text-white text-sm font-bold">{(game.developer_name || "N").charAt(0).toUpperCase()}</span>

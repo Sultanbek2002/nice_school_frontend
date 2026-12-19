@@ -155,7 +155,7 @@ const Hero: React.FC<HeroProps> = ({ bannerData, courses = [], contactData }) =>
               className="hover:bg-primary/5 transition-colors group"
             >
               <div style={{ width: 44, height: 44, borderRadius: 10, overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
-                <Image src={fixImageUrl(course.mainImage)} alt={course.title} fill className="object-cover" />
+                <Image src={fixImageUrl(course.mainImage)} alt={course.title} fill sizes="44px" className="object-cover" />
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: '#0c2440', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} className="group-hover:text-primary transition-colors">

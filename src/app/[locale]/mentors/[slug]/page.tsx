@@ -109,6 +109,7 @@ export default async function TeacherDetailPage({ params }: { params: Promise<{ 
                   src={teacher.photo || '/images/mentor/placeholder.webp'}
                   alt={teacher.fullName}
                   fill
+                  sizes="(max-width: 768px) 100vw, 384px"
                   className="object-cover"
                   priority
                 />
@@ -200,7 +201,7 @@ export default async function TeacherDetailPage({ params }: { params: Promise<{ 
                         className="relative aspect-video rounded-xl overflow-hidden border cursor-zoom-in hover:scale-105 transition-transform"
                         style={{ borderColor: 'rgba(23,165,137,0.2)' }}
                       >
-                        <Image src={cert} alt={t("certificateAlt")} fill className="object-cover" />
+                        <Image src={cert} alt={t("certificateAlt")} fill sizes="(max-width: 640px) 50vw, 320px" className="object-cover" />
                       </div>
                     ))}
                   </div>

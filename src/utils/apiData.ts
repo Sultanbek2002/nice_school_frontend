@@ -138,3 +138,25 @@ export async function getSiteStructure(locale: string = 'ru'): Promise<ApiRespon
   }
   return data;
 }
+
+// Курсы из всех блоков courses_grid сайта, без повторов
+export function collectCourses(structure: MenuItem[] = []): any[] {
+  const bySlug = new Map<string, any>()
+  for (const page of structure) {
+    for (const block of page.blocks ?? []) {
+      if (block.type !== 'courses_grid') continue
+      try {
+        const items = JSON.parse(block.content || '[]')
+        if (!Array.isArray(items)) continue
+        for (const item of items) {
+          if (!item?.title) continue
+          const slug = item._slug ?? makeSlug(item.title)
+          if (!bySlug.has(slug)) bySlug.set(slug, item)
+        }
+      } catch {
+        /* битый JSON блока — пропускаем */
+      }
+    }
+  }
+  return [...bySlug.values()]
+}

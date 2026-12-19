@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { fixImageUrl } from "@/utils/apiData";
+import { imgUrl } from "@/utils/imageLoader";
 import { playerApi, playHref, setSession, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
 
 const INPUT =
@@ -167,7 +167,7 @@ function MiniGame({ g, mine, action }: { g: SiteGame; mine?: MyGame; action: str
       <Link href={siteGameHref(g.id)} className="w-20 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-[#0d1117] to-[#1f2a44] flex items-center justify-center shrink-0">
         {g.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={fixImageUrl(g.thumbnail, "")} alt="" className="w-full h-full object-cover" />
+          <img src={imgUrl(g.thumbnail, 256)} alt="" loading="lazy" className="w-full h-full object-cover" />
         ) : null}
       </Link>
       <div className="min-w-0 flex-1">

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
+import { imgUrl } from "@/utils/imageLoader";
 
 interface NewsItem {
   title: string;
@@ -61,7 +62,7 @@ function NewsDetailModal({ item, onPlayVideo, onClose }: { item: NewsItem; onPla
       >
         {item.image && (
           <div className="relative h-56 sm:h-72 w-full overflow-hidden">
-            <img src={item.image} alt={item.title} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={imgUrl(item.image, 1200)} alt={item.title} className="absolute inset-0 w-full h-full object-cover" />
             <button
               onClick={onClose}
               className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-white text-xl flex items-center justify-center hover:bg-black/70 transition-colors"
@@ -159,7 +160,7 @@ export default function NewsGrid({ data }: { data: any }) {
             {featured.image && (
               <div className="sm:w-2/5 flex-shrink-0 relative overflow-hidden min-h-[200px]">
                 <img
-                  src={featured.image}
+                  src={imgUrl(featured.image, 640)}
                   alt={featured.title}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -223,7 +224,8 @@ export default function NewsGrid({ data }: { data: any }) {
                   {item.image && (
                     <div className="w-20 flex-shrink-0 relative">
                       <img
-                        src={item.image}
+                        src={imgUrl(item.image, 256)}
+                        loading="lazy"
                         alt={item.title}
                         className="absolute inset-0 w-full h-full object-cover"
                       />
@@ -267,7 +269,7 @@ export default function NewsGrid({ data }: { data: any }) {
               >
                 {item.image && (
                   <div className="h-44 overflow-hidden">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                    <img src={imgUrl(item.image, 640)} alt={item.title} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="p-4">

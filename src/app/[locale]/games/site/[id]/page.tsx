@@ -7,6 +7,7 @@ import GameScreenshots from "../../[id]/GameScreenshots";
 import SiteGameProgress from "./SiteGameProgress";
 import ExpandableText from "../../ExpandableText";
 import { GO_API_URL, fixImageUrl } from "@/utils/apiData";
+import { imgUrl } from "@/utils/imageLoader";
 import { RelatedGameCard, RelatedSectionBlock } from "@/app/components/RelatedSection";
 import { pageMetadata, truncate, SITE_NAME } from "@/utils/seo";
 
@@ -79,12 +80,12 @@ export default async function SiteGamePage({ params }: { params: Promise<{ id: s
         <div className="relative w-full min-h-[420px] flex flex-col items-center justify-center text-center px-4 py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 overflow-hidden">
           {thumb && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={thumb} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
+            <img src={imgUrl(thumb, 384)} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
           )}
           <div className="relative">
             {thumb ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumb} alt={game.title} className="w-64 max-w-full aspect-video object-cover rounded-2xl shadow-2xl mx-auto mb-6 border border-white/10" />
+              <img src={imgUrl(thumb, 640)} alt={game.title} className="w-64 max-w-full aspect-video object-cover rounded-2xl shadow-2xl mx-auto mb-6 border border-white/10" />
             ) : null}
             <h2 className="text-white text-2xl md:text-3xl font-black mb-6">{game.title}</h2>
             <SiteGameProgress id={game.id} total={game.task_count} />

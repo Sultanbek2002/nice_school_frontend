@@ -73,9 +73,11 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
           <div className="relative aspect-video rounded-[2.5rem] overflow-hidden shadow-2xl border-8 border-gray-50">
             <Image 
-              src={course.mainImage} 
-              alt={course.title} 
-              fill 
+              src={course.mainImage || '/images/courses/placeholder.png'}
+              alt={course.title}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
           </div>
@@ -124,7 +126,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {course.gallery.map((img: string, idx: number) => (
                     <div key={idx} className="relative aspect-square rounded-3xl overflow-hidden cursor-zoom-in hover:opacity-90 transition-opacity shadow-sm">
-                      <Image src={img} alt={t("galleryAlt")} fill className="object-cover" />
+                      <Image src={img} alt={t("galleryAlt")} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
                     </div>
                   ))}
                 </div>

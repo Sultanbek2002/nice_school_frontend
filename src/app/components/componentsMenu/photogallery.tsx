@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { imgUrl } from "@/utils/imageLoader";
 
 interface Photo {
   url: string;
@@ -23,7 +24,8 @@ export default function PhotoGallery({ data }: { data: any }) {
               onClick={() => setSelected(p)}
             >
               <img
-                src={p.url}
+                src={imgUrl(p.url, 640)}
+                loading="lazy"
                 alt={p.caption}
                 className="w-full object-cover group-hover:scale-105 transition-transform duration-300"
               />

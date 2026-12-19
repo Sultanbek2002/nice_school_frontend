@@ -57,6 +57,7 @@ function MentorCard({ teacher, index }: { teacher: Teacher; index: number }) {
             src={teacher.photo || '/images/mentor/placeholder.webp'}
             alt={teacher.fullName}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-all duration-700"
             style={{
               filter: hovered ? 'grayscale(0%)' : 'grayscale(100%)',

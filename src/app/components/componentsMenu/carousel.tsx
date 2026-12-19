@@ -68,6 +68,7 @@ const Carousel: React.FC<SliderProps> = ({ data }) => {
                                             src={fixImageUrl(item.url)}
                                             alt={item.title || "slide"}
                                             fill
+                                            sizes="100px"
                                             // 2. Класс 'object-cover' критичен: он заставляет картинку 
                                             //    полностью заполнить круг, не деформируясь.
                                             className='rounded-full object-cover filter grayscale hover:grayscale-0 transition-all duration-300'

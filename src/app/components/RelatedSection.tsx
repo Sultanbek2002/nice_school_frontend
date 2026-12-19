@@ -13,7 +13,7 @@ export function RelatedCourseCard({ course }: { course: any }) {
     <Link href={`/courses/${slug}`} className="frost-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
       <div className="relative h-40 overflow-hidden bg-slate-100">
         {course.mainImage ? (
-          <Image src={course.mainImage} alt={course.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          <Image src={course.mainImage} alt={course.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-4xl opacity-30">📚</div>
         )}
@@ -37,7 +37,7 @@ export function RelatedTeacherCard({ teacher }: { teacher: any }) {
     <Link href={`/mentors/${slug}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col items-center p-5 text-center">
       <div className="relative w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow mb-3">
         {teacher.photo ? (
-          <Image src={teacher.photo} alt={teacher.fullName} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          <Image src={teacher.photo} alt={teacher.fullName} fill sizes="80px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold">
             {teacher.fullName?.charAt(0)}
@@ -58,7 +58,7 @@ export function RelatedGameCard({ game, href }: { game: any; href: string }) {
     <Link href={href} className="frost-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
       <div className="relative h-36 bg-slate-100 overflow-hidden">
         {game.thumbnail ? (
-          <Image src={game.thumbnail} alt={game.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          <Image src={game.thumbnail} alt={game.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full" />
         )}
@@ -124,7 +124,7 @@ export function RelatedOlympiadCard({ olympiad }: { olympiad: any }) {
     <Link href={`/olympiads/${olympiad.ID}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col">
       <div className="relative h-36 bg-slate-100 overflow-hidden">
         {olympiad.image_url ? (
-          <Image src={olympiad.image_url} alt={olympiad.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          <Image src={olympiad.image_url} alt={olympiad.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-4xl opacity-30">🏆</div>
         )}
