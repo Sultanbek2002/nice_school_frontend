@@ -1149,8 +1149,8 @@ function renderHome(){
   $('chapters').innerHTML=CHAPTERS.map((C,ci)=>{
     const ids=MISSIONS.map((m,i)=>i).filter(i=>MISSIONS[i].ch===ci),d=ids.filter(i=>solved.has(i)).length
     return`<section class="chap"><h2>${C.icon} ${ci+1}. ${esc(C.name)} <span>${C.key} · ${ids.length} ичинен ${d} өтүлдү</span></h2><p class="met">${C.lesson[0].replace(/<[^>]+>/g,'')}</p><div class="tiles">${ids.map(i=>{const m=MISSIONS[i],s=solved.has(i),lk=locked(i)
-      const hp=s&&helped.has(i);return`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${i+1}</span><span class="ic">${m.icon}</span><span class="nm">${esc(m.name)}</span><span class="st">${hp?'🧩 Даяр код менен':s?'⭐ Өзү өттү':lk?'🔒 Адегенде мурункусун өт':'Ойноо →'}</span></button>`}).join('')}</div></section>`}).join('')
-   +`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Кайра ирети менен ачуу':'🔓 Бардык миссияларды ачуу (мугалим үчүн)'}</button><button id="clearBtn">🗑 Маалыматтарды тазалоо</button><span>Тазалоо жетишкендиктерди жана кодду өчүрөт, миссиялар кайра жабылат</span><div class="sum">Мугалим үчүн жыйынтык: <b class="g">⭐ өзү — ${[...solved].filter(i=>!helped.has(i)).length}</b><b class="o">🧩 даяр код менен — ${[...solved].filter(i=>helped.has(i)).length}</b><b>өтүлө элек — ${MISSIONS.length-solved.size}</b></div></div>`
+      const hp=s&&helped.has(i);return`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${i+1}</span><span class="ic">${m.icon}</span><span class="nm">${esc(m.name)}</span><span class="st">${hp?'🧩 Кеңеш менен':s?'⭐ Өзү өттү':lk?'🔒 Адегенде мурункусун өт':'Ойноо →'}</span></button>`}).join('')}</div></section>`}).join('')
+   +`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Кайра ирети менен ачуу':'🔓 Бардык миссияларды ачуу (мугалим үчүн)'}</button><button id="clearBtn">🗑 Маалыматтарды тазалоо</button><span>Тазалоо жетишкендиктерди жана кодду өчүрөт, миссиялар кайра жабылат</span><div class="sum">Мугалим үчүн жыйынтык: <b class="g">⭐ өзү — ${[...solved].filter(i=>!helped.has(i)).length}</b><b class="o">🧩 кеңеш менен — ${[...solved].filter(i=>helped.has(i)).length}</b><b>өтүлө элек — ${MISSIONS.length-solved.size}</b></div></div>`
   $('chapters').querySelectorAll('.tile').forEach(b=>b.onclick=()=>location.hash='m-'+(+b.dataset.i+1))
   $('unlBtn').onclick=()=>{
     if(unlockAll){unlockAll=false;store.set('unlock',false);renderHome();return}
@@ -1311,7 +1311,7 @@ function explain(n){
   return null}
 function helper(){
   const M=MISSIONS[S.m],r=S.res,out=[]
-  if(S.complete)out.push(helped.has(S.m)?`<div class="hb t"><b class="h">🧩 Миссия даяр код менен өтүлдү</b>Код кеңештен коюлду — мугалим муну көрөт. Ар бир сап эмне кыларын түшүн (анын үстүнө бас) жана кийинки миссияны өзүң аракет кыл!`:`<div class="hb w"><b class="h">🎉 Миссия аткарылды!</b>Азаматсың! Өзүң жасадың, код башка жооптор менен да иштейт.${S.m<MISSIONS.length-1?' <button class="red" id="nextM" style="margin-left:6px">Кийинки миссия →</button>':' Бардык миссияларды өттүң — сен чыныгы программистсиң!'}</div>`)
+  if(S.complete)out.push(helped.has(S.m)?`<div class="hb t"><b class="h">🧩 Миссия кеңеш менен өтүлдү</b>Коддун бир бөлүгү кеңештен алынды — мугалим муну көрөт. Ар бир сап эмне кыларын түшүн (анын үстүнө бас) жана кийинки миссияны өзүң аракет кыл!`:`<div class="hb w"><b class="h">🎉 Миссия аткарылды!</b>Азаматсың! Өзүң жасадың, код башка жооптор менен да иштейт.${S.m<MISSIONS.length-1?' <button class="red" id="nextM" style="margin-left:6px">Кийинки миссия →</button>':' Бардык миссияларды өттүң — сен чыныгы программистсиң!'}</div>`)
   if(r.err){const e=r.err
     if(S.typing)out.push(`<div class="hb t"><b class="h">✏️ ${e.line}-сап али бүтө элек</b>${esc(e.message)}.${e.hint?' '+esc(e.hint):''}</div>`)
     else out.push(`<div class="hb e"><b class="h">⚠ ${e.line||'?'}-сапта ката</b>${esc(e.message)}.${e.hint?`<br>💡 ${esc(e.hint)}`:''}${e.kind==='EOFError'?'<br>➕ Төмөнкү ❓ панелине жооп кош.':''}</div>`)}
@@ -1320,13 +1320,12 @@ function helper(){
   else if(!$('code').value.trim())out.push(`<div class="hb n"><b class="h">Эмнеден баштоо керек</b>Миссиядагы 1-кадамды карап, биринчи сапты жаз. Жазып бүткөнүңдө Бекжан аны дароо аткарат.</div>`)
   if(!S.complete){
     if(S.done<M.steps.length){const st=M.steps[S.done]
-      out.push(`<div class="hb"><b class="h">Андан ары — ${M.steps.length} кадамдын ${S.done+1}-кадамы</b>${esc(st.g)}<div class="hint"><button id="hintB">💡 Кеңеш</button></div></div>`)}
+      out.push(`<div class="hb"><b class="h">Андан ары — ${M.steps.length} кадамдын ${S.done+1}-кадамы</b>${esc(st.g)}<div class="hint">${__NICE.hint(S.m,S.done,st.h,{free:solved.has(S.m)})}</div></div>`)}
     else if(S.testFail){const f=S.testFail
       out.push(`<div class="hb t"><b class="h">Дээрлик! Башка жооп менен текшер</b>Жооп <code>${esc(f.inp.join(', ')||'эч нерсе')}</code> болсо, <code>${esc(f.exp.join(' / '))}</code> чыгышы керек, ал эми <code>${esc(f.got?f.got.join(' / ')||'бош':'ката')}</code> чыгып жатат. Сыягы, жооп кодго түз жазылып калган — сандыктарды колдон.</div>`)}}
   $('helpTxt').innerHTML=out.join('')
   $('nextM')&&($('nextM').onclick=()=>location.hash='m-'+(S.m+2))
-  const hb=$('hintB');if(hb)hb.onclick=()=>{const st=M.steps[S.done];hb.parentNode.innerHTML=`<pre>${esc(st.h)}</pre>${solved.has(S.m)?'<button id="pasteH">Кодго коюу</button>':'<button id="pasteH" title="Миссия мугалим үчүн «даяр код менен» деп белгиленет">🧩 Даяр кодду коюу</button><small class="warn">Өзүң терип көр! Эгер коюп алсаң, мугалим 🧩 белгисин көрөт</small>'}`;$('pasteH').onclick=()=>pasteHint(st.h)}}
-function pasteHint(h){if(!solved.has(S.m)&&!helped.has(S.m)){helped.add(S.m);store.set('help',[...helped])}const t=$('code');let v=t.value.replace(/\s+$/,'');t.value=(v?v+'\n':'')+h;t.focus();t.setSelectionRange(t.value.length,t.value.length);onEdit()}
+  __NICE.hintBind(helper,()=>{if(!solved.has(S.m)&&!helped.has(S.m)){helped.add(S.m);store.set('help',[...helped])}})}
 // ---------- ответы на input ----------
 function renderAns(){
   const r=S.res,n=Math.max(S.ins.length,r.asked||0),box=$('ans'),M=MISSIONS[S.m]
@@ -1431,6 +1430,7 @@ function toast(t){let el=$('toast');if(!el){el=mk('div','toast');el.id='toast';d
 ta.addEventListener('paste',e=>{e.preventDefault();toast('🦅 Даяр кодду коюуга болбойт — өзүң тер, ошондо эсиңде калат!')})
 ta.addEventListener('drop',e=>{e.preventDefault();toast('🦅 Кодду сүйрөп коюуга болбойт — өзүң тер!')})
 ta.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||e.inputType==='insertFromPasteAsQuotation'){e.preventDefault();toast('🦅 Даяр кодду коюуга болбойт — өзүң тер!')}})
+__NICE.task=()=>S.m
 const noCopy=e=>{const sel=getSelection(),n=sel&&sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(el&&el.closest('.hint,.lesson,.dcode')){e.preventDefault();toast('🦅 Кеңештеги кодду көчүрүүгө болбойт — өзүң тер!')}}
 document.addEventListener('copy',noCopy);document.addEventListener('cut',noCopy)
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.hint pre,.lesson pre'))e.preventDefault()})

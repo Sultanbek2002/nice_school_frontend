@@ -19,7 +19,15 @@
       title: 'Аккаунт ученика', sub: 'Войдите — и пройденные задания сохранятся. Продолжайте с любого компьютера.',
       saving: 'Сохраняем…', saved: 'Сохранено', notSaved: 'Не сохранено — нет связи', allGames: '← Все игры',
       changePass: 'Сменить пароль', oldPass: 'Текущий пароль', newPass: 'Новый пароль', passChanged: 'Пароль изменён',
-      showPass: 'Показать пароль', hidePass: 'Скрыть пароль', save: 'Сохранить', err: 'Ошибка', class_: 'класс', errs: {}
+      showPass: 'Показать пароль', hidePass: 'Скрыть пароль', save: 'Сохранить', err: 'Ошибка', class_: 'класс',
+      hint: '💡 Подсказка', hintMore: '💡 Подсказать больше', hintFull: '🧩 Показать строку целиком', hintFullNote: 'учитель увидит 🧩',
+      hintGap: 'Допиши то, что скрыто точками.', hintType: 'Набери это сам(а) — так запомнишь.', hintNone: 'Посмотри на советы рядом с заданием — там следующий шаг.',
+      noPasteTitle: '🌱 Давай лучше наберём сами',
+      noPaste: 'Готовый код сюда не вставляется: когда набираешь его сам(а), он запоминается намного лучше.',
+      noPasteTeacher: 'Учитель может узнать о таких попытках. Но ничего страшного: если трудно — я помогу пройти этот уровень.',
+      helpMe: '💡 Помоги мне', tryMyself: 'Попробую сам(а)',
+      noMove: '✍️ Вставка здесь выключена — набери это руками.', noCopy: '🌱 Код из урока не копируется — набери его сам(а), так запомнишь.',
+      errs: {}
     },
     ky: {
       signIn: 'Кирүү', signUp: 'Катталуу', signOut: 'Чыгуу', guest: 'Кирбей ойноп жатасың: прогресс ушул компьютерде гана',
@@ -30,6 +38,13 @@
       saving: 'Сакталууда…', saved: 'Сакталды', notSaved: 'Сакталган жок — байланыш жок', allGames: '← Бардык оюндар',
       changePass: 'Сырсөздү алмаштыруу', oldPass: 'Азыркы сырсөз', newPass: 'Жаңы сырсөз', passChanged: 'Сырсөз алмашты',
       showPass: 'Сырсөздү көрсөтүү', hidePass: 'Сырсөздү жашыруу', save: 'Сактоо', err: 'Ката', class_: 'класс',
+      hint: '💡 Кеңеш', hintMore: '💡 Дагы кеңеш бер', hintFull: '🧩 Сапты толук көрсөт', hintFullNote: 'мугалим 🧩 белгисин көрөт',
+      hintGap: 'Чекит менен жашырылганын өзүң жаз.', hintType: 'Муну өзүң тер — ошондо эсиңде калат.', hintNone: 'Тапшырманын жанындагы кеңештерди кара — кийинки кадам ошол жерде.',
+      noPasteTitle: '🌱 Кел, өзүбүз терели',
+      noPaste: 'Даяр код бул жерге коюлбайт: өзүң терсең, алда канча жакшы эсиңде калат.',
+      noPasteTeacher: 'Мындай аракеттерди мугалим билиши мүмкүн. Бирок эч нерсе эмес: кыйын болсо, бул деңгээлден өтүүгө жардам берем.',
+      helpMe: '💡 Жардам бер', tryMyself: 'Өзүм аракет кылам',
+      noMove: '✍️ Бул жерге коюу өчүрүлгөн — кол менен тер.', noCopy: '🌱 Сабактагы код көчүрүлбөйт — өзүң тер, ошондо эсиңде калат.',
       errs: {
         'Неверный логин или пароль': 'Логин же сырсөз туура эмес',
         'Такой логин уже занят — придумайте другой': 'Бул логин бош эмес — башкасын ойлоп тап',
@@ -121,6 +136,139 @@
     }
   };
 
+  // ---------- help by small steps ----------
+  // The student never gets code put in for them. A hint opens little by little:
+  // the line with gaps, fewer gaps, the whole line to type by hand (🧩 for the teacher).
+  var KEEP = ' False None True and as break continue def elif else for from if import in is not or pass return while input print int float str len range round sum min max abs list append math ';
+  function dots(w) { return w.length < 2 ? '·' : w.charAt(0) + new Array(w.length).join('·'); }
+  function maskPy(code, lv) {
+    return code.replace(/("[^"\n]*"|'[^'\n]*')|#.*|([A-Za-zА-Яа-яЁё_]\w*)|(\d+(?:\.\d+)?)/g, function (all, str, name, num) {
+      if (str) { var q = str.charAt(0), t = str.slice(1, -1); return t ? q + (lv > 1 ? t.slice(0, Math.ceil(t.length / 2)) : '') + '…' + q : str; }
+      if (name) return lv > 1 || KEEP.indexOf(' ' + name + ' ') >= 0 ? name : dots(name);
+      return num ? '□' : all;
+    });
+  }
+  function maskHtml(code, lv) {
+    var val = function (v) { return lv > 1 ? v.charAt(0) + '…' : '…'; };
+    var css = function (s) { return s.replace(/:(\s*)([^;:{}\n]+)/g, function (a, sp, v) { return ':' + sp + val(v); }); };
+    return code.replace(/<[^>]*>|[^<]+/g, function (p) {
+      if (p.charAt(0) === '<') return p.replace(/="([^"]*)"/g, function (a, v) { return v ? '="' + val(v) + '"' : a; });
+      if (/[{};]/.test(p) || /^\s*[a-z-]+\s*:/.test(p)) return css(p);
+      return p.replace(/\S(?:.*\S)?/g, function (t) { return lv > 1 ? t.split(' ').map(function (w) { return w.charAt(0) + '…'; }).join(' ') : '…'; });
+    });
+  }
+  function codeLevels(code, html) {
+    var m = html ? maskHtml : maskPy, out = [];
+    [m(code, 1), m(code, 2), code].forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
+    return out;
+  }
+  // H: the open hint. key — task and step, n — how many parts are shown
+  var H = { key: '', n: 0, total: 0, full: false };
+  function exampleHTML(tip) { return '<span class="tip">' + esc(tip[0]) + '</span>' + (tip[1] ? '<pre>' + esc(tip[1]) + '</pre>' : ''); }
+  // o: {html, free: the task is already solved, tips: [[text, example]], start: parts shown at once}
+  function hintHTML(task, step, code, o) {
+    o = o || {};
+    var tips = o.tips || [], levels = code ? codeLevels(code, o.html) : [], key = task + ':' + step;
+    if (H.key !== key) H = { key: key, n: o.start || 0 };
+    H.total = tips.length + levels.length;
+    H.full = levels.length > 1 && !o.free; // opening the last part is marked 🧩
+    if (H.n > H.total) H.n = H.total;
+    var h = tips.slice(0, H.n).map(exampleHTML).join(''), k = H.n - tips.length;
+    if (k > 0) h += '<pre>' + esc(levels[k - 1]) + '</pre><span class="warn">' + esc(k < levels.length ? T.hintGap : T.hintType) + '</span>';
+    if (H.n < H.total) {
+      var last = H.full && H.n === H.total - 1;
+      h += '<button type="button" data-nh>' + esc(!H.n ? T.hint : last ? T.hintFull : T.hintMore) + '</button>' + (last ? '<span class="warn">' + esc(T.hintFullNote) + '</span>' : '');
+    }
+    return '<div class="nhint">' + h + '</div>';
+  }
+  function hintBind(render, onFull) {
+    var b = document.querySelector('[data-nh]');
+    if (b) b.onclick = function () { H.n++; if (H.full && H.n === H.total && onFull) onFull(); render(); };
+  }
+  window.__NICE.hint = hintHTML;
+  window.__NICE.hintBind = hintBind;
+  // «Help me» in the window about pasting: opens the first hint of the task
+  function helpMe() {
+    var b = document.getElementById('hintBtn'), n = document.querySelector('[data-nh]');
+    if (b && !b.disabled) b.click(); else if (n && !H.n) n.click();
+    var box = document.querySelector('.nhint') || document.getElementById('hintBox');
+    if (!box || !box.innerHTML) return say(T.hintNone);
+    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    box.classList.remove('nflash'); void box.offsetWidth; box.classList.add('nflash');
+  }
+
+  // ---------- no ready code in the editor ----------
+  var isCode = function (e) { return e.target && e.target.id === 'code'; };
+  var squeeze = function (s) { return String(s || '').replace(/\s+/g, ''); };
+  var before = '', ownText = '', pressed = 0, lastSent = 0;
+  function say(t) {
+    var d = document.getElementById('niceSay'); if (d) d.remove();
+    d = el('div', { id: 'niceSay', role: 'status' }, esc(t)); document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 3200);
+  }
+  function report(kind, n) {
+    var i = window.__NICE.task ? window.__NICE.task() : -1;
+    if (!session() || !taskIds[i] || Date.now() - lastSent < 2000) return;
+    lastSent = Date.now();
+    api('POST', '/play/courses/' + B.id + '/attempt', { task: taskIds[i], kind: kind, chars: n }, true).catch(function () {});
+  }
+  // Only the length leaves the page: a clipboard may hold something private.
+  function stopped(kind, text) {
+    var s = squeeze(text), ta = document.getElementById('code');
+    // moving one's own line or a word or two is not «ready code»
+    if (s.length < 10 || squeeze(ta.value).indexOf(s) >= 0 || s === squeeze(ownText)) return say(T.noMove);
+    report(kind, String(text).length);
+    if (document.getElementById('niceAuth')) return;
+    ta.blur(); // hides the phone's keyboard, so the window is seen whole
+    var f = modal('<h2>' + esc(T.noPasteTitle) + '</h2><p>' + esc(T.noPaste) + '</p><p>' + esc(T.noPasteTeacher) + '</p>' +
+      '<div class="acts"><button type="button" class="red" data-help>' + esc(T.helpMe) + '</button><button type="button" data-x>' + esc(T.tryMyself) + '</button></div>');
+    f.onsubmit = function (e) { e.preventDefault(); };
+    f.querySelector('[data-help]').onclick = function () { closeModal(); helpMe(); };
+    f.querySelector('[data-x]').onclick = function () { closeModal(); ta.focus(); };
+    f.querySelector('[data-help]').focus();
+  }
+  function block(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+  // Phone keyboards put the clipboard in as if it was typed. A typed or suggested
+  // piece is one word; a piece with code signs, a new line or a long one is not.
+  // The game's own keys (print, for…) are buttons on the page: `pressed`.
+  function looksPasted(d) {
+    if (!d || d.length < 2 || Date.now() - pressed < 400) return false;
+    return d.length > 25 || /\n./.test(d) || (d.length > 4 && /[^\p{L}\p{N}\s'’.,!?-]/u.test(d));
+  }
+  addEventListener('pointerup', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button')) pressed = Date.now(); }, true);
+  addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button')) pressed = Date.now(); }, true);
+  addEventListener('paste', function (e) { if (isCode(e)) { block(e); stopped('paste', e.clipboardData && e.clipboardData.getData('text')); } }, true);
+  addEventListener('drop', function (e) { if (isCode(e)) { block(e); stopped('drop', e.dataTransfer && e.dataTransfer.getData('text')); } }, true);
+  addEventListener('beforeinput', function (e) {
+    if (!isCode(e)) return;
+    before = e.target.value;
+    var from = /^insertFrom(Paste|Drop|Yank)/.test(e.inputType);
+    if (!e.cancelable || (!from && !(/^insert/.test(e.inputType) && looksPasted(e.data)))) return;
+    block(e);
+    stopped('paste', e.data || (e.dataTransfer && e.dataTransfer.getData('text')));
+  }, true);
+  // what could not be stopped beforehand is taken back
+  addEventListener('input', function (e) {
+    if (!isCode(e) || !e.isTrusted || !/^insert/.test(e.inputType || '')) return;
+    if (!/^insertFrom(Paste|Drop|Yank)/.test(e.inputType) && !looksPasted(e.data)) return;
+    var ta = e.target, grown = ta.value.length - before.length, at = ta.selectionStart, text = e.data || ta.value.slice(Math.max(0, at - grown), at);
+    if (grown < 2) return;
+    ta.value = before;
+    ta.setSelectionRange(Math.max(0, at - grown), Math.max(0, at - grown));
+    stopped('paste', text);
+  }, true);
+  ['copy', 'cut'].forEach(function (type) {
+    addEventListener(type, function (e) {
+      var ta = document.getElementById('code');
+      if (isCode(e)) { ownText = ta.value.slice(ta.selectionStart, ta.selectionEnd); return; }
+      var sel = getSelection(), n = sel && sel.anchorNode, box = n && (n.nodeType === 1 ? n : n.parentElement), text = String(sel || '');
+      if (!box || !box.closest('.hint,.nhint,.lesson,.lx,.dcode,#steps,.solbox,#lessonCode,.lesson-box pre')) return;
+      block(e);
+      say(T.noCopy);
+      if (squeeze(text).length >= 10) report('copy', text.length);
+    }, true);
+  });
+
   // ---------- the student button and windows, in the game's style ----------
   var css = document.createElement('style');
   css.textContent =
@@ -137,6 +285,12 @@
     '#niceAuth input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink)}#niceAuth input:focus{border-color:var(--cy,var(--blue));outline:none}' +
     '#niceAuth .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#niceAuth .msg{color:var(--bad);font-weight:800}#niceAuth .msg.ok{color:var(--ok)}' +
     '#niceAuth .acts{display:flex;gap:8px;flex-wrap:wrap}#niceAuth .acts .red{flex:1;justify-content:center;font-size:16px}' +
+    '.nhint{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;border-radius:10px}.nhint:empty{display:none}.nhint .tip{flex-basis:100%;font-size:14px;line-height:1.4}' +
+    '.nhint pre{flex:1 1 100%;min-width:0;min-height:0;max-height:none;margin:0;user-select:none;-webkit-user-select:none;background:#101d34;color:#e6e9f2;border-radius:10px;padding:8px 12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}' +
+    '.nhint .warn{font-size:12.5px;color:var(--mute);font-weight:700}.nhint button{min-height:34px;padding:5px 11px;font-size:13.5px}' +
+    '.nflash{animation:nflash 1.6s}@keyframes nflash{0%,60%{box-shadow:0 0 0 4px var(--yel,#facc15)}}' +
+    '#niceSay{position:fixed;left:50%;top:76px;pointer-events:none;transform:translateX(-50%);z-index:90;max-width:calc(100vw - 32px);background:#1b1f2e;color:#fff;border-radius:14px;padding:11px 16px;font-weight:700;font-size:15px;box-shadow:0 10px 30px #0006}' +
+    '@media(prefers-reduced-motion:reduce){.nflash{animation:none;box-shadow:0 0 0 4px var(--yel,#facc15)}}' +
     // the same on every game: an active / main button in the game's accent colour, the rest quiet
     '#niceAuth button{display:inline-flex;align-items:center;gap:6px;border-radius:12px;font-weight:800;cursor:pointer}' +
     '#niceAuth button.red,#niceAuth .tabs button.on{background:var(--red,var(--blue));color:#fff;border:1px solid transparent}' +

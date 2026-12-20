@@ -568,11 +568,11 @@ function renderHome(sv){
     for(const k of tps){const T=TOPICS[k]
       h+=`<div class="topic"><div class="th"><span style="font-size:30px">${T.icon}</span><b>${esc(T.name)}</b><small>мини-урок + ${TT[k].length} ${TT[k].length>4?'задач':'задачи'}</small><button data-l="${k}">📖 Урок</button></div><div class="tiles">`
       TT[k].forEach((i,j)=>{const t=TASKS[i],s=solved.has(i),lk=locked(i),hp=s&&helped.has(i)
-        h+=`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${j+1}</span><span class="nm">${esc(t.name)}</span><span class="st">${hp?'🧩 С готовым кодом':s?'⭐ Пройдено сам':lk?'🔒 Сначала задача '+j:j===0?'Открыто → начни здесь':'Решать →'}</span></button>`})
+        h+=`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${j+1}</span><span class="nm">${esc(t.name)}</span><span class="st">${hp?'🧩 С подсказкой':s?'⭐ Пройдено сам':lk?'🔒 Сначала задача '+j:j===0?'Открыто → начни здесь':'Решать →'}</span></button>`})
       h+='</div></div>'}
     h+='</section>'})
   const self=[...solved].filter(i=>!helped.has(i)).length,hp=[...solved].filter(i=>helped.has(i)).length
-  h+=`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Снова открывать по порядку':'🔓 Открыть все задачи (для учителя)'}</button><button id="acBtn">${acOn?'💡 Подсказки кода: ВКЛ — выключить':'💡 Подсказки кода: ВЫКЛ — включить'}</button><button id="clearBtn">🗑 Очистить данные</button><span>Очистка удалит прогресс и код, задачи снова закроются</span><div class="sum">Итог для учителя: <b class="g">⭐ сам: ${self}</b><b class="o">🧩 с готовым кодом: ${hp}</b><b>всего задач: ${TASKS.length}</b></div></div>`
+  h+=`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Снова открывать по порядку':'🔓 Открыть все задачи (для учителя)'}</button><button id="acBtn">${acOn?'💡 Подсказки кода: ВКЛ — выключить':'💡 Подсказки кода: ВЫКЛ — включить'}</button><button id="clearBtn">🗑 Очистить данные</button><span>Очистка удалит прогресс и код, задачи снова закроются</span><div class="sum">Итог для учителя: <b class="g">⭐ сам: ${self}</b><b class="o">🧩 с подсказкой: ${hp}</b><b>всего задач: ${TASKS.length}</b></div></div>`
   if(sv!=null)h=h.replace(/<div class="teach">[\s\S]*$/,'')
   $('chapters').innerHTML=h
   $('chapters').querySelectorAll('.mcard').forEach(b=>b.onclick=()=>location.hash='s-'+(+b.dataset.s+1))
@@ -616,7 +616,7 @@ function openTask(i){
   $('home').hidden=true;$('work').hidden=false;$('homeBtn').hidden=false;$('lesson').hidden=true
   $('tChip').textContent=`${T.icon} ${T.name} · задача ${posIn(i)+1} из ${TT[t.tp].length}`
   $('tName').textContent=t.name;$('acTag').textContent=acOn?'💡 подсказки кода':'✍️ без подсказок';$('acTag').className='actag'+(acOn?'':' off');$('tStory').textContent=t.story
-  S.wasComplete=solved.has(i);S.done=0;S.sigs=null;S.sel=null;S.hint=-1
+  S.wasComplete=solved.has(i);S.done=0;S.sigs=null;S.sel=null
   const c=$('code');c.value=store.get(P+'c'+i,t.start);
   const p=store.get(P+'c'+i,null)!=null?caretStart(c.value):t.caret;c.setSelectionRange(p,p);S.caret=p
   renderSteps(true);progress()
@@ -731,28 +731,21 @@ function renderHelp(){
   const t=TASKS[S.t],R=S.R,out=[]
   if(S.complete){
     const nx=S.t+1<TASKS.length?S.t+1:-1
-    out.push(`<div class="hb w"><b class="h">${helped.has(S.t)?'🧩 Готово — с готовым кодом':'⭐ Задача решена!'}</b>${helped.has(S.t)?'Часть кода вставлена из подсказки — учитель это увидит. Разберись, что делает каждая строка.':'Отлично! Посмотри в браузер — это сделал ты.'}<div class="done-b">${nx>=0?`<button class="red" id="nextB">Дальше: ${esc(TASKS[nx].name)} →</button>`:'<b>Ты прошёл все задачи! 🏆</b>'}<button id="toHome">☰ Все задачи</button></div></div>`)}
+    out.push(`<div class="hb w"><b class="h">${helped.has(S.t)?'🧩 Готово — с подсказкой':'⭐ Задача решена!'}</b>${helped.has(S.t)?'Часть кода взята из подсказки — учитель это увидит. Разберись, что делает каждая строка.':'Отлично! Посмотри в браузер — это сделал ты.'}<div class="done-b">${nx>=0?`<button class="red" id="nextB">Дальше: ${esc(TASKS[nx].name)} →</button>`:'<b>Ты прошёл все задачи! 🏆</b>'}<button id="toHome">☰ Все задачи</button></div></div>`)}
   const es=R.errors
   if(es.length){const e=es.find(isTyping)&&es.every(isTyping)?es[0]:es.find(x=>!isTyping(x)),ty=isTyping(e)
     out.push(ty?`<div class="hb t"><b class="h">✏️ Строка ${e.line} ещё не дописана</b>${esc(e.msg)}. ${esc(e.hint||'')}</div>`:`<div class="hb e"><b class="h">⚠ Ошибка в строке ${e.line}</b>${esc(e.msg)}.<br>💡 ${esc(e.hint||'')}</div>`)}
   else if(R.warns.length&&!S.complete){const w=R.warns[0];out.push(`<div class="hb n"><b class="h">ℹ Строка ${w.line}</b>${esc(w.msg)}. ${esc(w.hint)}</div>`)}
   if(!S.complete){const st=t.steps[S.done]
-    if(st){out.push(`<div class="hb"><b class="h">Что дальше — шаг ${S.done+1} из ${t.steps.length}</b>${fmt(st.g)}<div class="hint" id="hintBox">${S.hint===S.done?hintOpen(st):'<button id="hintB">💡 Подсказка</button>'}</div></div>`)}
+    if(st){out.push(`<div class="hb"><b class="h">Что дальше — шаг ${S.done+1} из ${t.steps.length}</b>${fmt(st.g)}<div class="hint" id="hintBox">${__NICE.hint(S.t,S.done,st.h,{html:true,free:solved.has(S.t)})}</div></div>`)}
     else if(es.length)out.push(`<div class="hb"><b class="h">Почти!</b>Всё нужное уже есть — исправь ошибку, и задача засчитается.</div>`)}
   const I=S.info
   if(I&&I.kind==='tag'&&EXT[I.tag.name])out.push(`<div class="hb n"><b class="h">🔎 Курсор на теге</b>${esc(EXT[I.tag.name][1])}</div>`)
   if(I&&I.kind==='css'){const d=I.decl;out.push(`<div class="hb n"><b class="h">🔎 Правило CSS</b><code>${esc(I.rule.sel)}</code> ${I.n?`действует на ${I.n} ${I.n===1?'элемент':'элемента'} — они обведены красным в браузере`:'пока ни на что не действует'}${d&&EXP[d.prop]?`<br>${esc(EXP[d.prop][1])}`:''}</div>`)}
   $('helpTxt').innerHTML=out.join('')
-  const hb=$('hintB');if(hb)hb.onclick=()=>{S.hint=S.done;renderHelp()}
-  const ph=$('pasteH');if(ph)ph.onclick=pasteHint
+  __NICE.hintBind(renderHelp,()=>{if(!solved.has(S.t)&&!helped.has(S.t)){helped.add(S.t);store.set(P+'help',[...helped])}})
   const nb=$('nextB');if(nb)nb.onclick=()=>location.hash='t-'+(S.t+2)
   const th=$('toHome');if(th)th.onclick=()=>location.hash='s-'+(TOPICS[TASKS[S.t].tp].sec+1)}
-function hintOpen(st){return`<pre>${esc(st.h)}</pre><span class="warn">Набери это сам — так запомнишь.</span>`+(solved.has(S.t)?'<button id="pasteH">Вставить в код</button>':'<button id="pasteH">🧩 Вставить за меня</button><span class="warn">учитель увидит 🧩</span>')}
-function pasteHint(){
-  const t=TASKS[S.t],st=t.steps[S.done];if(!st)return
-  if(!solved.has(S.t)&&!helped.has(S.t)){helped.add(S.t);store.set(P+'help',[...helped])}
-  const c=$('code');c.value=applyHint(c.value,st,t);S.hint=-1
-  const p=c.value.length;c.focus();update();toast('🧩 Код вставлен. Посмотри, что изменилось в браузере')}
 function applyHint(v,st,t){
   const h=st.h
   if(st.rep){const re=st.rep[0];if(re.test(v))return v.replace(re,st.rep[1]);return t.sol}
@@ -798,6 +791,7 @@ function setupEditor(){
   $('resetBtn').onclick=()=>{const b=$('resetBtn');if(!b.dataset.c){b.dataset.c=1;b.textContent='⚠ Стереть мой код?';setTimeout(()=>{delete b.dataset.c;b.textContent='↺ Начать заново'},3000);return}delete b.dataset.c;b.textContent='↺ Начать заново';c.value=TASKS[S.t].start;const p=TASKS[S.t].caret;c.setSelectionRange(p,p);S.sigs=null;update(true);c.focus()}
   $('lesBtn').onclick=()=>showLesson(TASKS[S.t].tp,null)
   new ResizeObserver(()=>drawOvl()).observe($('pv'))}
+__NICE.task=()=>S.t
 const noCopy=e=>{const sel=getSelection(),n=sel&&sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(el&&el.closest('.hint,.lx,#steps')){e.preventDefault();toast('💻 Код из подсказки копировать нельзя — набери сам!')}}
 document.addEventListener('copy',noCopy);document.addEventListener('cut',noCopy)
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.hint pre,.lx pre'))e.preventDefault()})

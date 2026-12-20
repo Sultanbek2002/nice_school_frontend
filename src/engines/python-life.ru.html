@@ -1457,7 +1457,12 @@ $('speed').oninput=()=>store.set('speed',+$('speed').value)
 $('autoIn').onchange=()=>store.set('auto',$('autoIn').checked)
 $('speed').value=store.get('speed',2);$('autoIn').checked=store.get('auto',true)
 $('hintBtn').onclick=()=>{const T=TASKS[idx];if(hintN>=T.hints.length)return;$('hintBox').append(mk('div','hint',esc(T.hints[hintN]).replace(/([a-zA-Z_][\w.]*\(.*?\)|\{[^}]+\}|[a-z_]+ [-+*/%]?=+ [^,]+|\/\/|%)/g,'<code>$1</code>')));hintN++;$('hintBtn').textContent=`💡 Подсказка ${hintN}/${T.hints.length}`;$('hintBtn').disabled=hintN>=T.hints.length}
-$('solBtn').onclick=()=>{const T=TASKS[idx];$('hintBox').querySelector('.solwrap')?.remove();const w=mk('div','solwrap');w.innerHTML=`<div class="solbox">${esc(T.sol)}</div><div class="tools"><button id="pasteSol">Вставить в редактор</button><button id="hideSol">Скрыть</button></div>`;$('hintBox').append(w);$('pasteSol').onclick=()=>{ta.value=T.sol;ta.dispatchEvent(new Event('input'));w.remove()};$('hideSol').onclick=()=>w.remove()}
+// решение открывается по частям, набирает его ученик сам
+$('solBtn').onclick=()=>{const T=TASKS[idx],done=solved.has(idx);let w=$('hintBox').querySelector('.solwrap');if(w){w.remove();return}
+  w=mk('div','solwrap');$('hintBox').append(w)
+  const show=()=>{w.innerHTML=__NICE.hint(idx,'sol',T.sol,{free:done,start:done?9:1});__NICE.hintBind(show,()=>{const h=new Set(store.get('help',[]));h.add(idx);store.set('help',[...h])})}
+  show()}
+__NICE.task=()=>idx
 const cb=$('clearBtn');cb.onclick=()=>{if(cb.dataset.c){ta.value='';ta.dispatchEvent(new Event('input'));cb.dataset.c='';cb.textContent='🧹 Очистить код'}else{cb.dataset.c=1;cb.textContent='Точно очистить?';setTimeout(()=>{cb.dataset.c='';cb.textContent='🧹 Очистить код'},3000)}}
 $('homeBtn').onclick=$('logoBtn').onclick=()=>{location.hash=''}
 $('check').onclick=e=>{if(e.target===$('check'))closeDlg()}

@@ -1326,8 +1326,8 @@ function renderHome(){
   $('chapters').innerHTML=CHAPTERS.map((C,ci)=>{
     const ids=MISSIONS.map((m,i)=>i).filter(i=>MISSIONS[i].ch===ci),d=ids.filter(i=>solved.has(i)).length
     return`<section class="chap"><h2>${C.icon} ${ci+1}. ${esc(C.name)} <span>${C.key} · пройдено ${d} из ${ids.length}</span></h2><p class="met">${C.lesson[0].replace(/<[^>]+>/g,'')}</p><div class="tiles">${ids.map(i=>{const m=MISSIONS[i],s=solved.has(i),lk=locked(i)
-      const hp=s&&helped.has(i);return`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${i+1}</span><span class="ic">${m.icon}</span><span class="nm">${esc(m.name)}</span><span class="st">${hp?'🧩 С готовым кодом':s?'⭐ Пройдено сам':lk?'🔒 Сначала предыдущая':'Играть →'}</span></button>`}).join('')}</div></section>`}).join('')
-   +`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Снова открывать по порядку':'🔓 Открыть все миссии (для учителя)'}</button><button id="clearBtn">🗑 Очистить данные</button><span>Очистка удалит прогресс и код, миссии снова закроются</span><div class="sum">Итог для учителя: <b class="g">⭐ сам — ${[...solved].filter(i=>!helped.has(i)).length}</b><b class="o">🧩 с готовым кодом — ${[...solved].filter(i=>helped.has(i)).length}</b><b>не пройдено — ${MISSIONS.length-solved.size}</b></div></div>`
+      const hp=s&&helped.has(i);return`<button class="tile${s?(hp?' helped':' done'):''}" data-i="${i}"${lk?' disabled':''}><span class="no">${i+1}</span><span class="ic">${m.icon}</span><span class="nm">${esc(m.name)}</span><span class="st">${hp?'🧩 С подсказкой':s?'⭐ Пройдено сам':lk?'🔒 Сначала предыдущая':'Играть →'}</span></button>`}).join('')}</div></section>`}).join('')
+   +`<div class="teach"><button id="unlBtn">${unlockAll?'🔒 Снова открывать по порядку':'🔓 Открыть все миссии (для учителя)'}</button><button id="clearBtn">🗑 Очистить данные</button><span>Очистка удалит прогресс и код, миссии снова закроются</span><div class="sum">Итог для учителя: <b class="g">⭐ сам — ${[...solved].filter(i=>!helped.has(i)).length}</b><b class="o">🧩 с подсказкой — ${[...solved].filter(i=>helped.has(i)).length}</b><b>не пройдено — ${MISSIONS.length-solved.size}</b></div></div>`
   $('chapters').querySelectorAll('.tile').forEach(b=>b.onclick=()=>location.hash='m-'+(+b.dataset.i+1))
   $('unlBtn').onclick=()=>{
     if(unlockAll){unlockAll=false;store.set('unlock',false);renderHome();return}
@@ -1495,7 +1495,7 @@ function explain(n){
   return x}
 function helper(){
   const M=MISSIONS[S.m],r=S.res,out=[]
-  if(S.complete)out.push(helped.has(S.m)?`<div class="hb t"><b class="h">🧩 Миссия пройдена с готовым кодом</b>Код вставлен из подсказки — учитель это увидит. Разберись, что делает каждая строка (кликни по ней), и попробуй следующую миссию сам!`:`<div class="hb w"><b class="h">🎉 Миссия выполнена!</b>Отлично! Ты справился сам, и код работает с другими ответами тоже.${S.m<MISSIONS.length-1?' <button class="red" id="nextM" style="margin-left:6px">Следующая миссия →</button>':' Ты прошёл все миссии — ты настоящий программист!'}</div>`)
+  if(S.complete)out.push(helped.has(S.m)?`<div class="hb t"><b class="h">🧩 Миссия пройдена с подсказкой</b>Часть кода взята из подсказки — учитель это увидит. Разберись, что делает каждая строка (кликни по ней), и попробуй следующую миссию сам!`:`<div class="hb w"><b class="h">🎉 Миссия выполнена!</b>Отлично! Ты справился сам, и код работает с другими ответами тоже.${S.m<MISSIONS.length-1?' <button class="red" id="nextM" style="margin-left:6px">Следующая миссия →</button>':' Ты прошёл все миссии — ты настоящий программист!'}</div>`)
   if(r.err){const e=r.err
     if(S.typing)out.push(`<div class="hb t"><b class="h">✏️ Строка ${e.line} ещё не дописана</b>${esc(e.message)}.${e.hint?' '+esc(e.hint):''}</div>`)
     else out.push(`<div class="hb e"><b class="h">⚠ Ошибка в строке ${e.line||'?'}</b>${esc(e.message)}.${e.hint?`<br>💡 ${esc(e.hint)}`:''}${e.kind==='EOFError'?'<br>➕ Добавь ответ в панели ❓ ниже.':''}</div>`)}
@@ -1504,13 +1504,12 @@ function helper(){
   else if(!$('code').value.trim())out.push(`<div class="hb n"><b class="h">С чего начать</b>Посмотри на шаг 1 в миссии и напиши первую строку. Бекжан выполнит её сразу, как только ты допишешь.</div>`)
   if(!S.complete){
     if(S.done<M.steps.length){const st=M.steps[S.done]
-      out.push(`<div class="hb"><b class="h">Что дальше — шаг ${S.done+1} из ${M.steps.length}</b>${esc(st.g)}<div class="hint"><button id="hintB">💡 Подсказка</button></div></div>`)}
+      out.push(`<div class="hb"><b class="h">Что дальше — шаг ${S.done+1} из ${M.steps.length}</b>${esc(st.g)}<div class="hint">${__NICE.hint(S.m,S.done,st.h,{free:solved.has(S.m)})}</div></div>`)}
     else if(S.testFail){const f=S.testFail
       out.push(`<div class="hb t"><b class="h">Почти! Проверь с другим ответом</b>Если ответить <code>${esc(f.inp.join(', ')||'ничего')}</code>, должно получиться <code>${esc(f.exp.join(' / '))}</code>, а выходит <code>${esc(f.got?f.got.join(' / ')||'пусто':'ошибка')}</code>. Похоже, где-то ответ написан прямо в коде — используй сундуки.</div>`)}}
   $('helpTxt').innerHTML=out.join('')
   $('nextM')&&($('nextM').onclick=()=>location.hash='m-'+(S.m+2))
-  const hb=$('hintB');if(hb)hb.onclick=()=>{const st=M.steps[S.done];hb.parentNode.innerHTML=`<pre>${esc(st.h)}</pre>${solved.has(S.m)?'<button id="pasteH">Вставить в код</button>':'<button id="pasteH" title="Миссия отметится для учителя как «с готовым кодом»">🧩 Вставить готовый код</button><small class="warn">Попробуй набрать сам! Если вставишь, учитель увидит отметку 🧩</small>'}`;$('pasteH').onclick=()=>pasteHint(st.h)}}
-function pasteHint(h){if(!solved.has(S.m)&&!helped.has(S.m)){helped.add(S.m);store.set('help',[...helped])}const t=$('code');let v=t.value.replace(/\s+$/,'');t.value=(v?v+'\n':'')+h;t.focus();t.setSelectionRange(t.value.length,t.value.length);onEdit()}
+  __NICE.hintBind(helper,()=>{if(!solved.has(S.m)&&!helped.has(S.m)){helped.add(S.m);store.set('help',[...helped])}})}
 // ---------- ответы на input ----------
 function renderAns(){
   const r=S.res,n=Math.max(S.ins.length,r.asked||0),box=$('ans'),M=MISSIONS[S.m]
@@ -1616,6 +1615,7 @@ function toast(t){let el=$('toast');if(!el){el=mk('div','toast');el.id='toast';d
 ta.addEventListener('paste',e=>{e.preventDefault();toast('🦅 Вставлять готовый код нельзя — набери его сам, так ты запомнишь!')})
 ta.addEventListener('drop',e=>{e.preventDefault();toast('🦅 Перетаскивать код нельзя — набери его сам!')})
 ta.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||e.inputType==='insertFromPasteAsQuotation'){e.preventDefault();toast('🦅 Вставлять готовый код нельзя — набери его сам!')}})
+__NICE.task=()=>S.m
 const noCopy=e=>{const sel=getSelection(),n=sel&&sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(el&&el.closest('.hint,.lesson,.dcode')){e.preventDefault();toast('🦅 Код из подсказки копировать нельзя — набери его сам!')}}
 document.addEventListener('copy',noCopy);document.addEventListener('cut',noCopy)
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.hint pre,.lesson pre'))e.preventDefault()})
