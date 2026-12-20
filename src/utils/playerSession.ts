@@ -62,6 +62,21 @@ export function onSessionChange(fn: () => void) {
   };
 }
 
+/** Calls fn when the visitor comes back to this tab: a game played in another tab has new progress. */
+export function onTabReturn(fn: () => void) {
+  let timer: ReturnType<typeof setTimeout>;
+  const onChange = () => {
+    clearTimeout(timer);
+    // the game saves at the moment its tab is left: give that a second to finish
+    if (document.visibilityState === "visible") timer = setTimeout(fn, 1000);
+  };
+  document.addEventListener("visibilitychange", onChange);
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onChange);
+  };
+}
+
 // The server answers in Russian; these are the Kyrgyz versions.
 const KY_ERRORS: Record<string, string> = {
   "Неверный логин или пароль": "Логин же сырсөз туура эмес",

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/navigation";
 import { imgUrl } from "@/utils/imageLoader";
 import { playerApi, playHref, setSession, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
@@ -19,11 +20,27 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
   );
 }
 
-function Field({ label, hint, ...rest }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Field({ label, hint, type, ...rest }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const t = useTranslations("Room");
+  const [show, setShow] = useState(false);
+  const secret = type === "password";
   return (
     <label className="block">
       <span className="block text-xs font-bold text-slate-500 mb-1">{label}</span>
-      <input {...rest} className={INPUT} />
+      <span className="relative block">
+        <input {...rest} type={secret && show ? "text" : type} className={`${INPUT} ${secret ? "!pr-12" : ""}`} />
+        {secret && (
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? t("hidePass") : t("showPass")}
+            title={show ? t("hidePass") : t("showPass")}
+            className="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-teal-600 transition-colors"
+          >
+            <Icon icon={show ? "solar:eye-closed-bold" : "solar:eye-bold"} width={20} />
+          </button>
+        )}
+      </span>
       {hint && <span className="block text-[11px] text-slate-400 mt-1">{hint}</span>}
     </label>
   );
@@ -188,7 +205,7 @@ function MiniGame({ g, mine, action }: { g: SiteGame; mine?: MyGame; action: str
       </div>
       {mine ? (
         // a started game continues right where the student stopped
-        <a href={playHref(g.id)} className={MINI_BUTTON}>
+        <a href={playHref(g.id)} target="_blank" rel="noopener" className={MINI_BUTTON}>
           {action} ▶
         </a>
       ) : (

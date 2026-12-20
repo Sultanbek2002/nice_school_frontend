@@ -36,7 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
   const boot =
     `<script>window.__NICE_BOOT=${scriptJSON({ id: game.id, title: game.title, lang, content: game.content })}</script>` +
-    `<script src="/engines/nice-boot.js?v=3"></script>`;
+    `<script src="/engines/nice-boot.js?v=4"></script>`;
   page = page.replace("<!--NICE_TITLE-->", () => escHTML(game.title)).replace("<!--NICE_BOOT-->", () => boot);
   return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

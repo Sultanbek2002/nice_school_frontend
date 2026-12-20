@@ -19,7 +19,7 @@
       title: 'Аккаунт ученика', sub: 'Войдите — и пройденные задания сохранятся. Продолжайте с любого компьютера.',
       saving: 'Сохраняем…', saved: 'Сохранено', notSaved: 'Не сохранено — нет связи', allGames: '← Все игры',
       changePass: 'Сменить пароль', oldPass: 'Текущий пароль', newPass: 'Новый пароль', passChanged: 'Пароль изменён',
-      save: 'Сохранить', err: 'Ошибка', class_: 'класс', errs: {}
+      showPass: 'Показать пароль', hidePass: 'Скрыть пароль', save: 'Сохранить', err: 'Ошибка', class_: 'класс', errs: {}
     },
     ky: {
       signIn: 'Кирүү', signUp: 'Катталуу', signOut: 'Чыгуу', guest: 'Кирбей ойноп жатасың: прогресс ушул компьютерде гана',
@@ -29,7 +29,7 @@
       title: 'Окуучунун аккаунту', sub: 'Кир — аткарылган тапшырмалар сакталат. Каалаган компьютерден уланта бересиң.',
       saving: 'Сакталууда…', saved: 'Сакталды', notSaved: 'Сакталган жок — байланыш жок', allGames: '← Бардык оюндар',
       changePass: 'Сырсөздү алмаштыруу', oldPass: 'Азыркы сырсөз', newPass: 'Жаңы сырсөз', passChanged: 'Сырсөз алмашты',
-      save: 'Сактоо', err: 'Ката', class_: 'класс',
+      showPass: 'Сырсөздү көрсөтүү', hidePass: 'Сырсөздү жашыруу', save: 'Сактоо', err: 'Ката', class_: 'класс',
       errs: {
         'Неверный логин или пароль': 'Логин же сырсөз туура эмес',
         'Такой логин уже занят — придумайте другой': 'Бул логин бош эмес — башкасын ойлоп тап',
@@ -141,6 +141,8 @@
     '#niceAuth button{display:inline-flex;align-items:center;gap:6px;border-radius:12px;font-weight:800;cursor:pointer}' +
     '#niceAuth button.red,#niceAuth .tabs button.on{background:var(--red,var(--blue));color:#fff;border:1px solid transparent}' +
     '#niceAuth button:not(.red):not(.on){background:var(--bg);color:var(--ink);border:1px solid var(--line)}' +
+    '#niceAuth .nicePw{position:relative;display:block}#niceAuth .nicePw input{width:100%;box-sizing:border-box;padding-right:46px}' +
+    '#niceAuth .nicePw button.niceEye:not(.red):not(.on){position:absolute;inset:0 0 0 auto;width:44px;min-height:0;padding:0;justify-content:center;background:none;border:0;box-shadow:none;color:var(--mute)}#niceAuth .niceEye:not(.niceShown) .niceOff{display:none}' +
     '@media(max-width:620px){#niceUser .nt{display:none}#niceUser{padding:6px 10px}}';
   document.head.appendChild(css);
 
@@ -188,13 +190,29 @@
     o.onclick = function (e) { if (e.target === o) closeModal(); };
     document.addEventListener('keydown', escClose);
     var first = o.querySelector('input'); if (first) first.focus();
+    eyes(o);
     return o.querySelector('form');
   }
   function escClose(e) { if (e.key === 'Escape') closeModal(); }
   function closeModal() { var o = document.getElementById('niceAuth'); if (o) o.remove(); document.removeEventListener('keydown', escClose); }
 
+  // the eye in a password field: shows what was typed
+  var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="niceOff" d="M4 20 20 4"/></svg>';
+  function eyes(f) {
+    f.querySelectorAll('.niceEye').forEach(function (b) {
+      b.onclick = function () {
+        var i = b.parentNode.querySelector('input'), show = i.type === 'password';
+        i.type = show ? 'text' : 'password';
+        b.classList.toggle('niceShown', show);
+        b.title = show ? T.hidePass : T.showPass;
+        b.setAttribute('aria-label', b.title);
+      };
+    });
+  }
   function field(name, label, type, hint, auto) {
-    return '<label>' + esc(label) + (hint ? ' <small>' + esc(hint) + '</small>' : '') + '<input name="' + name + '" type="' + (type || 'text') + '" autocomplete="' + (auto || 'off') + '" spellcheck="false"></label>';
+    var input = '<input name="' + name + '" type="' + (type || 'text') + '" autocomplete="' + (auto || 'off') + '" spellcheck="false">';
+    if (type === 'password') input = '<span class="nicePw">' + input + '<button type="button" class="niceEye" title="' + esc(T.showPass) + '" aria-label="' + esc(T.showPass) + '">' + EYE + '</button></span>';
+    return '<label>' + esc(label) + (hint ? ' <small>' + esc(hint) + '</small>' : '') + input + '</label>';
   }
 
   function openAuth(mode) {

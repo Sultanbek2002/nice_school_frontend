@@ -102,7 +102,6 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
           <GamePlayer
             gameUrl={actionUrl}
             title={game.title}
-            gameType={game.game_type}
           />
         ) : (
           <div className="relative w-full min-h-[420px] flex flex-col items-center justify-center text-center px-4 py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 overflow-hidden">

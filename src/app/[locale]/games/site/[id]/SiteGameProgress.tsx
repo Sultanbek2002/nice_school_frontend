@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { getSession, onSessionChange, playerApi, playHref, type MyGame } from "@/utils/playerSession";
+import { getSession, onSessionChange, onTabReturn, playerApi, playHref, type MyGame } from "@/utils/playerSession";
 import { AuthModal } from "../../PlayerRoom";
 
 /** The big «Play» button and, for a signed-in student, their progress in this game. */
@@ -15,14 +15,19 @@ export default function SiteGameProgress({ id, total }: { id: number; total: num
     const load = () => {
       const s = getSession();
       setSignedIn(!!s);
-      setMine(null);
-      if (s)
+      if (!s) setMine(null);
+      else
         playerApi<MyGame[]>("GET", "/play/games")
           .then((l) => setMine(l.find((g) => g.course_id === id) ?? null))
           .catch(() => setSignedIn(!!getSession()));
     };
     load();
-    return onSessionChange(load);
+    const off = onSessionChange(load);
+    const offReturn = onTabReturn(load);
+    return () => {
+      off();
+      offReturn();
+    };
   }, [id]);
 
   const solved = mine?.solved ?? 0;
@@ -32,6 +37,8 @@ export default function SiteGameProgress({ id, total }: { id: number; total: num
     <div className="flex flex-col items-center gap-4">
       <a
         href={playHref(id)}
+        target="_blank"
+        rel="noopener"
         className="inline-flex items-center gap-3 bg-teal-500 hover:bg-teal-400 text-white px-10 py-4 rounded-2xl font-black text-lg shadow-xl shadow-teal-900/50 transition-all active:scale-95"
       >
         <span aria-hidden>▶</span>

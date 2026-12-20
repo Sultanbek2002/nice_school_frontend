@@ -8,7 +8,7 @@ import { imgUrl } from "@/utils/imageLoader";
 import { gameKind, gameTypeLabel, safeExternalUrl, GAMEQUIZ_PAUSED } from "@/utils/games";
 import PlayerRoom from "./PlayerRoom";
 import ActivePlayers from "./ActivePlayers";
-import { getSession, loadSiteGames, onSessionChange, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
+import { getSession, loadSiteGames, onSessionChange, onTabReturn, siteGameHref, type MyGame, type Player, type SiteGame } from "@/utils/playerSession";
 
 interface Game {
   ID: number;
@@ -162,9 +162,11 @@ export default function GamesPage() {
     };
     refresh();
     const off = onSessionChange(refresh);
+    const offReturn = onTabReturn(refresh);
     return () => {
       stop = true;
       off();
+      offReturn();
     };
   }, []);
   const siteGames = site.games.map((g) => ({
